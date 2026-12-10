@@ -1,0 +1,359 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-voc-red: #C51E3A;
+  --color-voc-red-dark: #8B0000;
+  --color-voc-red-light: #ED8596;
+  --color-voc-red-50: #FFF5F5;
+  --color-voc-red-100: #F9D6DC;
+  --color-voc-cream: #FAFAFA;
+  --color-voc-dark: #111111;
+  --color-voc-gray: #6B7280;
+
+  /* Typography */
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+:root {
+  --voc-accent: #c51e3a;
+  --voc-accent-strong: #8b0000;
+  --voc-accent-bright: #e54b4b;
+  --voc-accent-soft: #fff1f3;
+  --voc-app-bg: radial-gradient(circle at top, #fff7f8 0%, #ffffff 42%, #fffdfd 100%);
+  --voc-sidebar-bg: linear-gradient(180deg, #fff7f8 0%, #fffefe 100%);
+  --voc-topbar-bg: #fff8f9;
+  --voc-hero-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 247, 249, 0.96) 100%);
+  --voc-panel: rgba(255, 255, 255, 0.92);
+  --voc-panel-muted: rgba(255, 255, 255, 0.82);
+  --voc-surface-strong: #fff2f4;
+  --voc-border: rgba(197, 30, 58, 0.12);
+  --voc-text: #151515;
+  --voc-text-soft: #6f6670;
+  --voc-shadow-soft: rgba(145, 34, 54, 0.08);
+}
+
+:root[data-voc-theme='editorial'] {
+  --voc-accent: #a5122b;
+  --voc-accent-strong: #56000f;
+  --voc-accent-bright: #cf4154;
+  --voc-accent-soft: #fef3f4;
+  --voc-app-bg: linear-gradient(180deg, #fffdfc 0%, #fbf7f5 100%);
+  --voc-sidebar-bg: linear-gradient(180deg, #fffdfc 0%, #f7f1ed 100%);
+  --voc-topbar-bg: #fffdfb;
+  --voc-hero-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 243, 240, 0.98) 100%);
+  --voc-panel: rgba(255, 255, 255, 0.95);
+  --voc-panel-muted: rgba(252, 247, 244, 0.92);
+  --voc-surface-strong: #f9efea;
+  --voc-border: rgba(123, 38, 54, 0.12);
+  --voc-text: #1c1615;
+  --voc-text-soft: #746968;
+  --voc-shadow-soft: rgba(92, 27, 22, 0.07);
+}
+
+:root[data-voc-theme='dark'] {
+  color-scheme: dark;
+  --voc-accent: #ff6b81;
+  --voc-accent-strong: #ff3d62;
+  --voc-accent-bright: #ff8da0;
+  --voc-accent-soft: rgba(255, 107, 129, 0.16);
+  --voc-app-bg: radial-gradient(circle at top, #18111a 0%, #0b0f19 45%, #070b12 100%);
+  --voc-sidebar-bg: linear-gradient(180deg, #121727 0%, #0a0f18 100%);
+  --voc-topbar-bg: rgba(10, 14, 24, 0.92);
+  --voc-hero-bg: linear-gradient(135deg, rgba(22, 26, 39, 0.98) 0%, rgba(14, 17, 29, 0.96) 100%);
+  --voc-panel: rgba(16, 20, 31, 0.9);
+  --voc-panel-muted: rgba(24, 29, 42, 0.86);
+  --voc-surface-strong: #1c2233;
+  --voc-border: rgba(255, 255, 255, 0.08);
+  --voc-text: #f4f6fb;
+  --voc-text-soft: #a8afc0;
+  --voc-shadow-soft: rgba(0, 0, 0, 0.28);
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: var(--voc-text);
+    background: var(--voc-app-bg);
+  }
+
+  :root[data-voc-theme='dark'] body {
+    background: var(--voc-app-bg);
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100svh;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :root[data-voc-theme='dark'] .bg-white,
+  :root[data-voc-theme='dark'] [class*='bg-white/'] {
+    background-color: var(--voc-panel) !important;
+    color: var(--voc-text) !important;
+  }
+
+  :root[data-voc-theme='dark'] .text-black,
+  :root[data-voc-theme='dark'] [class*='text-black'] {
+    color: var(--voc-text) !important;
+  }
+
+  :root[data-voc-theme='dark'] .border-gray-200,
+  :root[data-voc-theme='dark'] .border-gray-300 {
+    border-color: var(--voc-border) !important;
+  }
+
+  /* Status cards/banners across Grammar, Writing and Vocabulary hardcode
+     Tailwind's pastel red/green/amber/blue palette (bg-red-50, text-red-700,
+     etc.) - those literal classes never invert with the theme, so a
+     dark-mode --voc-text (near-white) sitting on an always-pale-50
+     background, or a dark-700/800 status text sitting on a background this
+     block darkens, both read as text nearly the same color as its
+     background. Re-tint every shade of each hue together so backgrounds and
+     text stay a matched, legible pair in dark mode.
+
+     [class~='value'] requires an exact whitespace-delimited token match
+     (unlike [class*=] substring matching), so this can't misfire on
+     "hover:bg-red-50" (a different token from "bg-red-50", only meant to
+     apply on hover) or on "bg-red-500" (an unrelated solid badge color that
+     happens to start with the same digits as "bg-red-50"). Every value below
+     is one actually used in the codebase (checked via grep) rather than a
+     guessed range, so nothing here is applied speculatively. */
+  :root[data-voc-theme='dark'] [class~='bg-red-50'],
+  :root[data-voc-theme='dark'] [class~='bg-red-50/40'],
+  :root[data-voc-theme='dark'] [class~='bg-red-50/60'] {
+    background-color: rgba(248, 113, 113, 0.14) !important;
+  }
+  :root[data-voc-theme='dark'] [class~='text-red-500'],
+  :root[data-voc-theme='dark'] [class~='text-red-600'],
+  :root[data-voc-theme='dark'] [class~='text-red-700'],
+  :root[data-voc-theme='dark'] [class~='text-red-800'] {
+    color: #fca5a5 !important;
+  }
+  :root[data-voc-theme='dark'] [class~='border-red-200'],
+  :root[data-voc-theme='dark'] [class~='border-red-300'],
+  :root[data-voc-theme='dark'] [class~='border-red-500'],
+  :root[data-voc-theme='dark'] [class~='ring-red-300'] {
+    border-color: rgba(248, 113, 113, 0.4) !important;
+  }
+
+  :root[data-voc-theme='dark'] [class~='bg-green-50'],
+  :root[data-voc-theme='dark'] [class~='bg-green-50/40'],
+  :root[data-voc-theme='dark'] [class~='bg-green-50/60'] {
+    background-color: rgba(74, 222, 128, 0.14) !important;
+  }
+  :root[data-voc-theme='dark'] [class~='text-green-700'],
+  :root[data-voc-theme='dark'] [class~='text-green-800'] {
+    color: #86efac !important;
+  }
+  :root[data-voc-theme='dark'] [class~='border-green-200'],
+  :root[data-voc-theme='dark'] [class~='border-green-300'],
+  :root[data-voc-theme='dark'] [class~='ring-green-300'] {
+    border-color: rgba(74, 222, 128, 0.4) !important;
+  }
+
+  :root[data-voc-theme='dark'] [class~='bg-amber-50/60'],
+  :root[data-voc-theme='dark'] [class~='bg-amber-100'] {
+    background-color: rgba(251, 191, 36, 0.14) !important;
+  }
+  :root[data-voc-theme='dark'] [class~='text-amber-600'],
+  :root[data-voc-theme='dark'] [class~='text-amber-700'],
+  :root[data-voc-theme='dark'] [class~='text-amber-800'],
+  :root[data-voc-theme='dark'] [class~='text-amber-900'] {
+    color: #fcd34d !important;
+  }
+  :root[data-voc-theme='dark'] [class~='border-amber-200'],
+  :root[data-voc-theme='dark'] [class~='border-amber-400'],
+  :root[data-voc-theme='dark'] [class~='border-amber-500'] {
+    border-color: rgba(251, 191, 36, 0.4) !important;
+  }
+
+  :root[data-voc-theme='dark'] [class~='bg-blue-50/60'] {
+    background-color: rgba(96, 165, 250, 0.14) !important;
+  }
+  :root[data-voc-theme='dark'] [class~='text-blue-700'],
+  :root[data-voc-theme='dark'] [class~='text-blue-800'] {
+    color: #93c5fd !important;
+  }
+  :root[data-voc-theme='dark'] [class~='border-blue-200'] {
+    border-color: rgba(96, 165, 250, 0.4) !important;
+  }
+}
+
+@layer utilities {
+  .voc-surface {
+    background: var(--voc-panel);
+    border-color: var(--voc-border);
+    color: var(--voc-text);
+  }
+
+  .voc-page-enter {
+    animation: voc-page-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .voc-soft-slide {
+    animation: voc-soft-slide 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--voc-delay, 0ms);
+  }
+
+  .voc-pop-in {
+    animation: voc-pop-in 0.5s ease both;
+    animation-delay: var(--voc-delay, 0ms);
+  }
+
+  .voc-hover-rise {
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .voc-hover-rise:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px rgba(145, 34, 54, 0.12);
+  }
+
+  .voc-fade-up {
+    animation: voc-fade-up 0.7s ease both;
+  }
+
+  .voc-float-soft {
+    animation: voc-float-soft 6s ease-in-out infinite;
+  }
+
+  .voc-spin-pulse {
+    animation: spin-pulse 1.2s linear infinite;
+  }
+
+  .voc-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .voc-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.24) 45%, transparent 100%);
+    transform: translateX(-120%);
+    animation: voc-shimmer 4.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes voc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voc-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes voc-soft-slide {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voc-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes voc-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes voc-shimmer {
+  0%,
+  20% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes scale-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes spin-pulse {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voc-page-enter,
+  .voc-soft-slide,
+  .voc-pop-in,
+  .voc-fade-up,
+  .voc-float-soft,
+  .voc-shimmer::after {
+    animation: none !important;
+  }
+
+  .voc-hover-rise,
+  .voc-hover-rise:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
