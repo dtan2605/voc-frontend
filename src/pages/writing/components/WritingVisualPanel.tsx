@@ -29,24 +29,22 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarEleme
 // a step flow; map renders as a simplified before/after feature comparison
 // rather than an actual drawn map - the honest substitute given the data is
 // just labelled text, not geometry.
-const PALETTE = ['#c51e3a', '#2f6fed', '#1f9d55', '#e08e0b', '#7c3aed', '#0891b2']
-const AXIS_COLOR = '#8a8a8a'
-const GRID_COLOR = 'rgba(120, 120, 120, 0.15)'
+//
+// Series colours stay mid-tone so they read on both the light panel and the
+// dark panel; the accent leads, everything else is supporting.
+const PALETTE = ['#e23d16', '#3f6f9f', '#2f8f63', '#c08a2e', '#7d6aa8', '#3f8f97']
+const AXIS_COLOR = '#857e73'
+const GRID_COLOR = 'rgba(120, 120, 120, 0.16)'
 
 function TableVisual({ data }: { data: WritingChartVisualData }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse text-sm">
+    <div className="table-wrap">
+      <table className="table min-w-[420px]">
         <thead>
           <tr>
-            <th className="border-b border-[var(--voc-border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--voc-text-soft)]">
-              &nbsp;
-            </th>
+            <th>&nbsp;</th>
             {data.series.map((series) => (
-              <th
-                key={series.name}
-                className="border-b border-[var(--voc-border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--voc-text-soft)]"
-              >
+              <th key={series.name}>
                 {series.name}
                 {data.unit ? ` (${data.unit})` : ''}
               </th>
@@ -55,10 +53,10 @@ function TableVisual({ data }: { data: WritingChartVisualData }) {
         </thead>
         <tbody>
           {data.categories.map((category, rowIndex) => (
-            <tr key={category} className="odd:bg-[var(--voc-panel-muted)]">
-              <td className="px-3 py-2 font-semibold text-[var(--voc-text)]">{category}</td>
+            <tr key={category}>
+              <td className="font-medium text-[var(--voc-ink)]">{category}</td>
               {data.series.map((series) => (
-                <td key={series.name} className="px-3 py-2 text-[var(--voc-text-soft)]">
+                <td key={series.name} className="text-[var(--voc-ink-2)]">
                   {series.values[rowIndex]}
                 </td>
               ))}
@@ -89,11 +87,11 @@ function LineBarVisual({
         data: series.values,
         borderColor: color,
         backgroundColor: isLine ? `${color}22` : color,
-        borderWidth: isLine ? 3 : 0,
+        borderWidth: isLine ? 2 : 0,
         fill: isLine,
-        tension: 0.35,
-        borderRadius: isLine ? undefined : 6,
-        pointRadius: isLine ? 4 : undefined,
+        tension: 0.32,
+        borderRadius: isLine ? undefined : 2,
+        pointRadius: isLine ? 2 : undefined,
         pointBackgroundColor: isLine ? color : undefined,
       }
     }),
@@ -103,7 +101,7 @@ function LineBarVisual({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { display: data.series.length > 1, labels: { color: AXIS_COLOR, boxWidth: 12 } },
+      legend: { display: data.series.length > 1, labels: { color: AXIS_COLOR, boxWidth: 10, font: { size: 10 } } },
       tooltip: {
         callbacks: {
           label: (ctx) => `${ctx.dataset.label}: ${ctx.formattedValue}${unit}`,
@@ -111,8 +109,8 @@ function LineBarVisual({
       },
     },
     scales: {
-      x: { ticks: { color: AXIS_COLOR }, grid: { display: false } },
-      y: { beginAtZero: true, ticks: { color: AXIS_COLOR }, grid: { color: GRID_COLOR } },
+      x: { ticks: { color: AXIS_COLOR, font: { size: 10 } }, grid: { display: false } },
+      y: { beginAtZero: true, ticks: { color: AXIS_COLOR, font: { size: 10 } }, grid: { color: GRID_COLOR } },
     },
   }
 
@@ -146,15 +144,13 @@ function PieVisual({ data }: { data: WritingPieVisualData }) {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { color: AXIS_COLOR, boxWidth: 10, font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { color: AXIS_COLOR, boxWidth: 9, font: { size: 10 } } },
             tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.formattedValue}${unit}` } },
           },
         }
         return (
           <div key={group.label}>
-            <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-[var(--voc-text-soft)]">
-              {group.label}
-            </p>
+            <p className="mono-label mb-2 text-center">{group.label}</p>
             <div style={{ height: 220 }}>
               <Pie data={chartData} options={options} />
             </div>
@@ -170,14 +166,14 @@ function ProcessVisual({ data }: { data: WritingProcessVisualData }) {
     <div className="flex flex-wrap items-stretch gap-2">
       {data.steps.map((step, index) => (
         <div key={index} className="flex items-center gap-2">
-          <div className="flex w-[150px] flex-col items-center gap-1.5 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-3 py-3 text-center">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--voc-accent)] text-xs font-bold text-white">
-              {index + 1}
+          <div className="flex w-[150px] flex-col items-center gap-1.5 border border-[var(--voc-line)] bg-[var(--voc-paper-2)] px-3 py-3 text-center">
+            <span className="font-mono text-[10px] text-[var(--voc-accent)]">
+              {String(index + 1).padStart(2, '0')}
             </span>
-            <span className="text-xs leading-5 text-[var(--voc-text)]">{step}</span>
+            <span className="text-[12px] leading-5 text-[var(--voc-ink)]">{step}</span>
           </div>
           {index < data.steps.length - 1 && (
-            <ArrowRight size={16} className="shrink-0 text-[var(--voc-text-soft)]" aria-hidden="true" />
+            <ArrowRight size={14} className="shrink-0 text-[var(--voc-ink-3)]" aria-hidden="true" />
           )}
         </div>
       ))}
@@ -188,11 +184,11 @@ function ProcessVisual({ data }: { data: WritingProcessVisualData }) {
 function MapVisual({ data }: { data: WritingMapVisualData }) {
   return (
     <div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {data.panels.map((panel) => (
-          <div key={panel.label} className="rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--voc-accent)]">{panel.label}</p>
-            <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-[var(--voc-text)]">
+          <div key={panel.label} className="border border-[var(--voc-line)] bg-[var(--voc-paper-2)] p-3.5">
+            <p className="mono-label text-[var(--voc-accent)]">{panel.label}</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[12px] leading-5 text-[var(--voc-ink-2)]">
               {panel.features.map((feature, index) => (
                 <li key={index}>{feature}</li>
               ))}
@@ -200,7 +196,7 @@ function MapVisual({ data }: { data: WritingMapVisualData }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[10px] text-[var(--voc-text-soft)]">Sơ đồ minh hoạ đơn giản, không phải bản đồ chi tiết.</p>
+      <p className="mt-2 text-[10.5px] text-[var(--voc-ink-3)]">Sơ đồ minh hoạ đơn giản, không phải bản đồ chi tiết.</p>
     </div>
   )
 }
@@ -217,14 +213,14 @@ export default function WritingVisualPanel({
   if (!visualType || !visualData) {
     if (!fallbackText) return null
     return (
-      <pre className="overflow-x-auto rounded-2xl bg-[var(--voc-panel-muted)] p-4 text-xs leading-6 text-[var(--voc-text)]">
+      <pre className="overflow-x-auto border border-[var(--voc-line)] bg-[var(--voc-paper-2)] p-3.5 font-mono text-[12px] leading-6 text-[var(--voc-ink)]">
         {fallbackText}
       </pre>
     )
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] p-4">
+    <div className="border border-[var(--voc-line)] bg-[var(--voc-panel)] p-3.5">
       {visualType === 'table' && <TableVisual data={visualData as WritingChartVisualData} />}
       {(visualType === 'line_chart' || visualType === 'bar_chart') && (
         <LineBarVisual data={visualData as WritingChartVisualData} visualType={visualType} />

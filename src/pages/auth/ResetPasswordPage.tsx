@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Eye, EyeOff, Loader2, Lock, XCircle } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, XCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 
 export default function ResetPasswordPage() {
@@ -64,96 +64,124 @@ export default function ResetPasswordPage() {
   const errorMessage = formError || (typeof error === 'string' ? error : null)
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,#fff_0%,#fff9fa_100%)] px-5 text-voc-dark"
-      style={{ fontFamily: "'Inter', sans-serif" }}
-    >
-      <div className="w-full max-w-[440px] rounded-[32px] border border-[#f2d7dc] bg-white/95 p-8 shadow-[0_20px_70px_rgba(197,30,58,0.12)]">
-        {!token ? (
-          <div className="text-center">
-            <XCircle size={40} className="mx-auto text-voc-red" />
-            <h1 className="mt-5 text-xl font-black text-voc-dark" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-              Liên kết không hợp lệ
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-voc-gray">Liên kết đặt lại mật khẩu bị thiếu hoặc không đúng định dạng.</p>
-            <button
-              type="button"
-              onClick={() => navigate('/auth', { replace: true })}
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold tracking-[0.1em] text-white"
-              style={{ background: 'linear-gradient(135deg, #C51E3A 0%, #8B0000 100%)' }}
-            >
-              Quay lại đăng nhập
-            </button>
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <div className="flex items-center gap-3">
+          <span className="brand__mark">T&amp;T</span>
+          <div>
+            <p className="font-display text-[16px] font-semibold tracking-[-0.02em]">VOC</p>
+            <p className="mono-label mt-0.5">IELTS study desk</p>
           </div>
-        ) : done ? (
-          <div className="text-center">
-            <CheckCircle2 size={40} className="mx-auto text-voc-red" />
-            <h1 className="mt-5 text-xl font-black text-voc-dark" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-              Đặt lại mật khẩu thành công!
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-voc-gray">Đang chuyển đến trang chủ...</p>
-          </div>
-        ) : (
-          <>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-voc-red/70">Đặt lại mật khẩu</p>
-            <h1 className="mt-2 text-[26px] font-black leading-tight text-voc-dark" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-              Tạo mật khẩu mới
-            </h1>
+        </div>
 
-            <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-              <div className="group flex items-center rounded-2xl border border-[#E7E5E4] bg-white transition-all duration-300 focus-within:border-voc-red">
-                <div className="pl-4 text-voc-gray transition-colors duration-300 group-focus-within:text-voc-red">
-                  <Lock size={16} />
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Mật khẩu mới"
-                  autoComplete="new-password"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-4 text-sm text-voc-dark placeholder:text-voc-gray/45 outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="px-4 text-voc-gray transition-colors hover:text-voc-red"
-                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
+        <div>
+          <p className="mono-label">Đặt lại mật khẩu</p>
+          <h2 className="mt-3 max-w-[16ch] text-[clamp(2.1rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.05em]">
+            Một mật khẩu mới, không mất dữ liệu học.
+          </h2>
+          <p className="mt-5 max-w-[42ch] text-[13.5px] leading-7 text-[var(--voc-ink-2)]">
+            Từ vựng, ghi chú và lịch sử luyện tập vẫn giữ nguyên. Chỉ thông tin đăng nhập thay đổi.
+          </p>
+        </div>
 
-              <div className="group flex items-center rounded-2xl border border-[#E7E5E4] bg-white transition-all duration-300 focus-within:border-voc-red">
-                <div className="pl-4 text-voc-gray transition-colors duration-300 group-focus-within:text-voc-red">
-                  <Lock size={16} />
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
-                  placeholder="Xác nhận mật khẩu mới"
-                  autoComplete="new-password"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-4 text-sm text-voc-dark placeholder:text-voc-gray/45 outline-none"
-                />
-              </div>
+        <p className="mono-label">VOC · Học đều mỗi ngày</p>
+      </aside>
 
-              {errorMessage && <p className="text-sm text-voc-red">{errorMessage}</p>}
+      <main className="auth-main">
+        <div className="auth-card">
+          <button
+            type="button"
+            onClick={() => navigate('/auth', { replace: true })}
+            className="mb-8 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--voc-ink-3)] hover:text-[var(--voc-ink)]"
+          >
+            ← Về trang đăng nhập
+          </button>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-bold tracking-[0.18em] text-white transition-all duration-300 disabled:cursor-not-allowed"
-                style={{
-                  fontFamily: "'Montserrat', sans-serif",
-                  background: isLoading ? '#9CA3AF' : 'linear-gradient(135deg, #C51E3A 0%, #8B0000 100%)',
-                }}
-              >
-                {isLoading ? <Loader2 size={18} className="animate-spin" /> : <span>ĐẶT LẠI MẬT KHẨU</span>}
+          {!token ? (
+            <>
+              <XCircle size={26} className="text-[var(--voc-bad)]" />
+              <h1 className="auth-title mt-4">Liên kết không hợp lệ</h1>
+              <p className="mt-3 text-[13.5px] leading-6 text-[var(--voc-ink-2)]">
+                Liên kết đặt lại mật khẩu bị thiếu hoặc sai định dạng. Hãy yêu cầu một email mới từ trang đăng nhập.
+              </p>
+              <button type="button" onClick={() => navigate('/auth', { replace: true })} className="btn btn--primary mt-6">
+                Về trang đăng nhập
+                <ArrowRight />
               </button>
-            </form>
-          </>
-        )}
-      </div>
+            </>
+          ) : done ? (
+            <>
+              <CheckCircle2 size={26} className="text-[var(--voc-good)]" />
+              <h1 className="auth-title mt-4">Đã đổi mật khẩu</h1>
+              <p className="mt-3 text-[13.5px] leading-6 text-[var(--voc-ink-2)]">
+                Mật khẩu mới đã có hiệu lực. Đang chuyển bạn về trang chủ…
+              </p>
+              <button type="button" onClick={() => navigate('/home', { replace: true })} className="btn mt-6">
+                Vào trang chủ ngay
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="mono-label">Đặt lại mật khẩu</p>
+              <h1 className="auth-title mt-2">Tạo mật khẩu mới</h1>
+              <p className="mt-3 text-[13.5px] leading-6 text-[var(--voc-ink-2)]">
+                Ít nhất 6 ký tự. Dùng mật khẩu bạn chưa từng dùng ở nơi khác.
+              </p>
+
+              <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
+                <label className="field">
+                  <span className="field__label">Mật khẩu mới</span>
+                  <span className="relative block">
+                    <Lock size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--voc-ink-3)]" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder="••••••••"
+                      autoComplete="new-password"
+                      className="input pl-9 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-[var(--voc-ink-3)] hover:text-[var(--voc-ink)]"
+                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </span>
+                </label>
+
+                <label className="field">
+                  <span className="field__label">Xác nhận mật khẩu</span>
+                  <span className="relative block">
+                    <Lock size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--voc-ink-3)]" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      placeholder="••••••••"
+                      autoComplete="new-password"
+                      className="input pl-9"
+                    />
+                  </span>
+                </label>
+
+                {errorMessage && (
+                  <p className="border-l-2 border-[var(--voc-bad)] pl-2.5 text-[12.5px] leading-5 text-[var(--voc-bad)]">
+                    {errorMessage}
+                  </p>
+                )}
+
+                <button type="submit" disabled={isLoading} className="btn btn--primary w-full">
+                  {isLoading ? <Loader2 className="animate-spin" /> : <Lock />}
+                  {isLoading ? 'Đang cập nhật…' : 'Đặt lại mật khẩu'}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

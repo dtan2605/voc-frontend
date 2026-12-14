@@ -389,37 +389,35 @@ export default function GrammarReviewPractice({
   const isGenerating = phase === 'generating'
 
   return (
-    <section className="space-y-6">
+    <section>
       {(phase === 'setup' || phase === 'generating') && (
-        <>
-          {!isTestMode && (
-            <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Chọn thì để luyện tập
+        <div className="space-y-4">
+          <div className="panel">
+            <div className="panel__head">
+              <span className="panel__title">{isTestMode ? 'Bài kiểm tra tổng hợp' : 'Chọn thì để luyện'}</span>
+              <span className="mono-label">{isTestMode ? 'Mọi thì' : selectedTense ? activeTenseInfo?.name : 'Chưa chọn'}</span>
+            </div>
+
+            {isTestMode ? (
+              <p className="px-5 py-4 text-[13px] leading-6 text-[var(--voc-ink-2)]">
+                Câu hỏi được trộn ngẫu nhiên từ mọi thì, giống một bài kiểm tra nhanh trước khi thi.
               </p>
-              <div className="mt-6 grid gap-6 md:grid-cols-3">
+            ) : (
+              <div className="divide-y divide-[var(--voc-line)]">
                 {groupedTenses.map(({ group, items }) =>
                   group ? (
-                    <div key={group.id}>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                        {group.label}
-                      </p>
-                      <div className="space-y-2">
+                    <div key={group.id} className="px-4 py-3">
+                      <p className="mono-label mb-2">{group.label}</p>
+                      <div className="flex flex-wrap gap-1.5">
                         {items.map((t) => (
                           <button
                             key={t.id}
                             type="button"
                             onClick={() => setSelectedTense(t.id)}
-                            className={`w-full rounded-[20px] border px-4 py-4 text-left transition-all ${
-                              selectedTense === t.id
-                                ? 'border-[var(--voc-accent)] bg-[var(--voc-accent)]/8 shadow-lg'
-                                : 'border-[var(--voc-border)] bg-[var(--voc-panel-muted)] hover:-translate-y-0.5 hover:border-[var(--voc-accent)]/30 hover:shadow-lg'
-                            }`}
+                            title={t.desc}
+                            className={`chip${selectedTense === t.id ? ' is-active' : ''}`}
                           >
-                            <p className={`text-sm font-bold ${selectedTense === t.id ? 'text-[var(--voc-accent)]' : 'text-[var(--voc-text)]'}`}>
-                              {t.name}
-                            </p>
-                            <p className="mt-1 text-sm text-[var(--voc-text-soft)]">{t.desc}</p>
+                            {t.name}
                           </button>
                         ))}
                       </div>
@@ -427,24 +425,16 @@ export default function GrammarReviewPractice({
                   ) : null,
                 )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {isTestMode && (
-            <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Làm bài kiểm tra
-              </p>
-              <p className="mt-4 text-sm leading-7 text-[var(--voc-text-soft)]">Trộn ngẫu nhiên câu hỏi từ mọi thì.</p>
-            </div>
-          )}
-
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Số câu hỏi
-              </p>
-              <div className="mt-4 space-y-4">
+          <div className="panel">
+            <div className="flex flex-wrap items-end gap-5 px-5 py-4">
+              <div className="min-w-[220px] flex-1">
+                <div className="flex items-baseline justify-between">
+                  <span className="field__label mb-0">Số câu</span>
+                  <span className="font-mono text-[13px] font-medium text-[var(--voc-ink)]">{questionCount}</span>
+                </div>
                 <input
                   type="range"
                   min={QUESTION_COUNT_MIN}
@@ -452,310 +442,343 @@ export default function GrammarReviewPractice({
                   step={1}
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Number(e.target.value))}
-                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[var(--voc-panel-muted)] accent-[var(--voc-accent)]"
+                  className="mt-2 h-1 w-full cursor-pointer appearance-none bg-[var(--voc-line-strong)] accent-[var(--voc-accent)]"
                 />
-                <div className="flex items-center justify-between text-sm text-[var(--voc-text-soft)]">
+                <div className="mt-1 flex justify-between font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)]">
                   <span>{QUESTION_COUNT_MIN}</span>
-                  <span className="text-lg font-black text-[var(--voc-accent)]">{questionCount}</span>
                   <span>{QUESTION_COUNT_MAX}</span>
                 </div>
               </div>
-            </div>
 
-            <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Mẹo luyện tập
+              <p className="max-w-[30ch] text-[11.5px] leading-5 text-[var(--voc-ink-3)]">
+                Bắt đầu với 10–15 câu, tăng dần khi đã quen.
               </p>
-              <div className="mt-4 rounded-[20px] bg-[var(--voc-panel-muted)] p-4 text-sm leading-7 text-[var(--voc-text-soft)]">
-                Bắt đầu với 10-15 câu, tăng dần khi đã quen.
+
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => void openHistory()} className="btn">
+                  <Clock />
+                  Lịch sử
+                </button>
+                <button
+                  type="button"
+                  onClick={generateBatch}
+                  disabled={(!selectedTense && !isTestMode) || isGenerating}
+                  className="btn btn--primary"
+                >
+                  {isGenerating ? (
+                    <>
+                      <RefreshCw className="animate-spin" /> Đang lấy đề…
+                    </>
+                  ) : generateError ? (
+                    <>
+                      <RefreshCw /> Thử lại
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles /> {isTestMode ? 'Bắt đầu kiểm tra' : 'Bắt đầu ôn tập'}
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
 
           {generateError && (
-            <div className="flex items-start gap-3 rounded-[20px] border border-red-200 bg-red-50/60 p-4 text-sm text-red-800">
-              {generateError === 'network' ? <WifiOff size={18} className="mt-0.5 shrink-0" /> : <AlertTriangle size={18} className="mt-0.5 shrink-0" />}
+            <div className="flex items-start gap-2.5 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-3 text-[12.5px] leading-5 text-[var(--voc-bad)]">
+              {generateError === 'network' ? <WifiOff size={16} className="mt-0.5 shrink-0" /> : <AlertTriangle size={16} className="mt-0.5 shrink-0" />}
               <span>{GENERATE_ERROR_COPY[generateError]}</span>
             </div>
           )}
-
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={generateBatch}
-              disabled={(!selectedTense && !isTestMode) || isGenerating}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-6 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55"
-            >
-              {isGenerating ? (
-                <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Đang lấy đề...</>
-              ) : generateError ? (
-                <><RefreshCw size={16} /> Thử lại</>
-              ) : (
-                <><Sparkles size={16} /> {isTestMode ? 'Bắt đầu kiểm tra' : 'Bắt đầu ôn tập'}</>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => void openHistory()}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-3 text-sm font-semibold text-[var(--voc-text)]"
-            >
-              <Clock size={15} /> Lịch sử làm bài
-            </button>
-          </div>
-        </>
+        </div>
       )}
 
       {phase === 'answering' && currentQuestion && (
-        <>
-          <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                {(isTestMode ? 'Kiểm tra tổng hợp' : activeTenseInfo?.name)} - Câu {currentQuestionIdx + 1}/{batch.length}
-              </p>
-              <span className="text-sm text-[var(--voc-text-soft)]">
-                Đúng: {correctCount}/{answers.length}
-              </span>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+          <div className="space-y-4">
+            <div className="panel">
+              <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3.5">
+                <span className="mono-label">
+                  {isTestMode ? 'Kiểm tra' : activeTenseInfo?.name} · Câu {currentQuestionIdx + 1}/{batch.length}
+                </span>
+                <span className="font-mono text-[10.5px] text-[var(--voc-ink-3)]">
+                  Đúng {correctCount}/{answers.length}
+                </span>
+              </div>
+              <div className="px-4 pb-3">
+                <div className="progress">
+                  <div className="progress__bar" style={{ width: `${progress}%` }} />
+                </div>
+              </div>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-[var(--voc-panel-muted)]">
-              <div
-                className="h-full rounded-full bg-[linear-gradient(135deg,var(--voc-accent),var(--voc-accent-bright))] transition-all"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
 
-          <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                  Câu hỏi {currentQuestionIdx + 1}
-                </p>
-                <h2 className="mt-2 text-2xl font-black leading-tight tracking-[-0.04em] text-[var(--voc-text)]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+            <div className="panel">
+              <div className="panel__head">
+                <span className="panel__title">{isFillBlank ? 'Điền vào chỗ trống' : 'Chọn đáp án đúng'}</span>
+                <span className="badge">Câu {currentQuestionIdx + 1}</span>
+              </div>
+
+              <div className="panel__body">
+                <p className="font-display text-[19px] font-semibold leading-snug tracking-[-0.025em] text-[var(--voc-ink)]">
                   {currentQuestion.question}
-                </h2>
-              </div>
-              <span className="rounded-full bg-[var(--voc-panel-muted)] px-3 py-1 text-xs font-semibold text-[var(--voc-text-soft)]">
-                {isFillBlank ? 'Điền vào chỗ trống' : 'Trắc nghiệm'}
-              </span>
-            </div>
+                </p>
 
-            <div className="mt-4 rounded-[20px] bg-[var(--voc-panel-muted)] p-4 text-sm leading-6 text-[var(--voc-text-soft)]">
-              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-accent)]/70">Gợi ý</span>
-              {currentQuestion.hint}
-            </div>
-
-            {isFillBlank && currentQuestion.baseVerb && (
-              <div className="mt-3 rounded-[20px] border border-dashed border-[var(--voc-accent)]/30 bg-[var(--voc-accent)]/6 p-4 text-sm text-[var(--voc-text)]">
-                <span className="font-semibold text-[var(--voc-accent)]">Động từ gốc:</span> {currentQuestion.baseVerb}
-              </div>
-            )}
-
-            {isFillBlank ? (
-              <div className="mt-6 space-y-4">
-                <div className="rounded-[20px] border border-[var(--voc-border)] bg-white p-4">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                    Câu trả lời của bạn
-                  </label>
-                  <input
-                    ref={answerInputRef}
-                    type="text"
-                    value={typedAnswer}
-                    onChange={(e) => setTypedAnswer(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Enter') {
-                        return
-                      }
-                      e.preventDefault()
-                      if (selectedChoiceIndex !== null) {
-                        nextQuestion()
-                        return
-                      }
-                      if (typedAnswer.trim()) {
-                        void submitAnswer(typedAnswer.trim(), -1)
-                      }
-                    }}
-                    readOnly={selectedChoiceIndex !== null || isCheckingAnswer}
-                    placeholder="Nhập từ hoặc cụm từ còn thiếu"
-                    className={`w-full rounded-2xl border bg-[var(--voc-panel-muted)] px-4 py-3 text-sm text-[var(--voc-text)] outline-none transition ${
-                      checkError ? 'border-red-300' : 'border-[var(--voc-border)] focus:border-[var(--voc-accent)]'
-                    }`}
-                  />
+                <div className="mt-3 border-l-2 border-[var(--voc-line-strong)] pl-3">
+                  <p className="mono-label">Gợi ý</p>
+                  <p className="mt-1 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{currentQuestion.hint}</p>
                 </div>
-                {checkError && (
-                  <p className="flex items-center gap-2 text-sm text-red-700">
-                    <AlertTriangle size={15} /> Lỗi khi chấm câu này, thử lại.
+
+                {isFillBlank && currentQuestion.baseVerb && (
+                  <p className="mt-3 text-[12.5px] text-[var(--voc-ink-2)]">
+                    Động từ gốc: <span className="font-mono font-medium text-[var(--voc-ink)]">{currentQuestion.baseVerb}</span>
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void submitAnswer(typedAnswer.trim(), -1)}
-                  disabled={!typedAnswer.trim() || selectedChoiceIndex !== null || isCheckingAnswer}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55"
-                >
-                  {isCheckingAnswer ? 'Đang chấm...' : checkError ? 'Thử lại' : 'Gửi câu trả lời'}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-6 grid gap-3">
-                {displayedChoices.map((choice, index) => {
-                  const isSelected = selectedChoiceIndex === index
-                  const isRevealedCorrect = selectedChoiceIndex !== null && currentResult && isExpectedChoice(choice, currentResult.expectedAnswer)
-                  const isWrongSelection = isSelected && currentResult?.isCorrect === false
-                  const choiceLabel = ['A', 'B', 'C', 'D'][index] ?? String(index + 1)
-                  return (
+
+                {isFillBlank ? (
+                  <div className="mt-4">
+                    <label className="field">
+                      <span className="field__label">Câu trả lời của bạn</span>
+                      <input
+                        ref={answerInputRef}
+                        type="text"
+                        value={typedAnswer}
+                        onChange={(e) => setTypedAnswer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter') {
+                            return
+                          }
+                          e.preventDefault()
+                          if (selectedChoiceIndex !== null) {
+                            nextQuestion()
+                            return
+                          }
+                          if (typedAnswer.trim()) {
+                            void submitAnswer(typedAnswer.trim(), -1)
+                          }
+                        }}
+                        readOnly={selectedChoiceIndex !== null || isCheckingAnswer}
+                        placeholder="Nhập từ hoặc cụm từ còn thiếu"
+                        className="input"
+                        style={checkError ? { borderColor: 'var(--voc-bad)' } : undefined}
+                      />
+                    </label>
+                    {checkError && (
+                      <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[var(--voc-bad)]">
+                        <AlertTriangle size={13} /> Lỗi khi chấm câu này, thử lại.
+                      </p>
+                    )}
                     <button
-                      key={`${currentQuestion.id}-${index}`}
                       type="button"
-                      onClick={() => void submitAnswer(choice, index)}
-                      disabled={selectedChoiceIndex !== null || isCheckingAnswer}
-                      className={`rounded-[20px] border px-4 py-4 text-left transition-all ${
-                        isRevealedCorrect
-                          ? 'border-green-300 bg-green-50 text-[var(--voc-text)] ring-1 ring-green-300'
-                          : isWrongSelection
-                            ? 'border-red-300 bg-red-50 text-[var(--voc-text)] ring-1 ring-red-300'
-                            : 'border-[var(--voc-border)] bg-[var(--voc-panel-muted)] text-[var(--voc-text)] hover:border-[var(--voc-accent)]/30'
-                      }`}
+                      onClick={() => void submitAnswer(typedAnswer.trim(), -1)}
+                      disabled={!typedAnswer.trim() || selectedChoiceIndex !== null || isCheckingAnswer}
+                      className="btn btn--primary mt-3 w-full"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${
-                          isRevealedCorrect ? 'bg-green-500 text-white' : isWrongSelection ? 'bg-red-500 text-white' : 'bg-white text-[var(--voc-text-soft)]'
-                        }`}>
-                          {isRevealedCorrect ? <CheckCircle2 size={14} /> : isWrongSelection ? <XCircle size={14} /> : choiceLabel}
-                        </span>
-                        <span className="min-w-0 flex-1 text-sm font-semibold">{choice}</span>
-                      </div>
+                      {isCheckingAnswer ? 'Đang chấm…' : checkError ? 'Thử lại' : 'Gửi câu trả lời'}
+                      {!isCheckingAnswer && <ArrowRight />}
                     </button>
-                  )
-                })}
-                {checkError && (
-                  <p className="flex items-center gap-2 text-sm text-red-700">
-                    <AlertTriangle size={15} /> Lỗi khi chấm câu này, thử lại.
-                  </p>
+                    <p className="mt-2 text-center font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)]">
+                      Enter để gửi
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-4 divide-y divide-[var(--voc-line)] border-y border-[var(--voc-line)]">
+                    {displayedChoices.map((choice, index) => {
+                      const isSelected = selectedChoiceIndex === index
+                      const isRevealedCorrect = selectedChoiceIndex !== null && currentResult && isExpectedChoice(choice, currentResult.expectedAnswer)
+                      const isWrongSelection = isSelected && currentResult?.isCorrect === false
+                      const choiceLabel = ['A', 'B', 'C', 'D'][index] ?? String(index + 1)
+                      return (
+                        <button
+                          key={`${currentQuestion.id}-${index}`}
+                          type="button"
+                          onClick={() => void submitAnswer(choice, index)}
+                          disabled={selectedChoiceIndex !== null || isCheckingAnswer}
+                          className={`flex w-full items-center gap-3 px-2 py-3 text-left transition-colors ${
+                            isRevealedCorrect
+                              ? 'bg-[var(--voc-good-soft)]'
+                              : isWrongSelection
+                                ? 'bg-[var(--voc-bad-soft)]'
+                                : 'hover:bg-[var(--voc-paper-2)]'
+                          }`}
+                        >
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-[10.5px] font-medium"
+                            style={{
+                              borderColor: isRevealedCorrect
+                                ? 'var(--voc-good)'
+                                : isWrongSelection
+                                  ? 'var(--voc-bad)'
+                                  : 'var(--voc-line-strong)',
+                              color: isRevealedCorrect
+                                ? 'var(--voc-good)'
+                                : isWrongSelection
+                                  ? 'var(--voc-bad)'
+                                  : 'var(--voc-ink-2)',
+                            }}
+                          >
+                            {isRevealedCorrect ? <CheckCircle2 size={13} /> : isWrongSelection ? <XCircle size={13} /> : choiceLabel}
+                          </span>
+                          <span className="min-w-0 flex-1 text-[13.5px] text-[var(--voc-ink)]">{choice}</span>
+                        </button>
+                      )
+                    })}
+                    {checkError && (
+                      <p className="flex items-center gap-1.5 py-2 text-[12px] text-[var(--voc-bad)]">
+                        <AlertTriangle size={13} /> Lỗi khi chấm câu này, thử lại.
+                      </p>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
 
-            {selectedChoiceIndex !== null && currentResult && (
-              <div
-                className={`mt-5 rounded-[24px] border p-5 ${
-                  currentResult.isCorrect
-                    ? 'border-green-200 bg-green-50/40'
-                    : 'border-red-200 bg-red-50/40'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  {currentResult.isCorrect ? (
-                    <CheckCircle2 size={20} className="text-[#1F7A4D]" />
-                  ) : (
-                    <XCircle size={20} className="text-red-600" />
-                  )}
-                  <p className="text-sm font-bold text-[var(--voc-text)]">
-                    {currentResult.isCorrect ? 'Đúng rồi!' : 'Chưa đúng'}
-                  </p>
-                </div>
-                <p className="mt-3 text-sm leading-6 text-[var(--voc-text-soft)]">{currentResult.explanation}</p>
-                {!currentResult.isCorrect && (
-                  <p className="mt-2 text-sm text-[var(--voc-text-soft)]">
-                    Đáp án đúng: <span className="font-semibold text-[var(--voc-text)]">{currentResult.expectedAnswer}</span>
-                  </p>
+                {selectedChoiceIndex !== null && currentResult && (
+                  <div className="mt-4">
+                    <div
+                      className="border-l-2 px-3 py-2"
+                      style={{
+                        borderColor: currentResult.isCorrect ? 'var(--voc-good)' : 'var(--voc-bad)',
+                        background: currentResult.isCorrect ? 'var(--voc-good-soft)' : 'var(--voc-bad-soft)',
+                      }}
+                    >
+                      <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--voc-ink)]">
+                        {currentResult.isCorrect ? (
+                          <CheckCircle2 size={15} className="text-[var(--voc-good)]" />
+                        ) : (
+                          <XCircle size={15} className="text-[var(--voc-bad)]" />
+                        )}
+                        {currentResult.isCorrect ? 'Đúng' : 'Chưa đúng'}
+                      </p>
+                      <p className="mt-1 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{currentResult.explanation}</p>
+                      {!currentResult.isCorrect && (
+                        <p className="mt-1 text-[12.5px] text-[var(--voc-ink-2)]">
+                          Đáp án đúng:{' '}
+                          <span className="font-medium text-[var(--voc-ink)]">{currentResult.expectedAnswer}</span>
+                        </p>
+                      )}
+                    </div>
+                    <button type="button" onClick={nextQuestion} className="btn btn--primary mt-3 w-full">
+                      {currentQuestionIdx + 1 >= batch.length ? (
+                        <>
+                          Xem kết quả <ChevronRight />
+                        </>
+                      ) : (
+                        <>
+                          Câu tiếp <ArrowRight />
+                        </>
+                      )}
+                    </button>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  onClick={nextQuestion}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
-                >
-                  {currentQuestionIdx + 1 >= batch.length ? <>Xem kết quả <ChevronRight size={15} /></> : <>Câu tiếp <ArrowRight size={15} /></>}
-                </button>
               </div>
-            )}
+            </div>
           </div>
-        </>
+
+          <aside className="panel hidden self-start lg:block">
+            <div className="panel__head">
+              <span className="panel__title">Phiên này</span>
+            </div>
+            <div className="panel__body space-y-2">
+              {[
+                ['Chế độ', isTestMode ? 'Kiểm tra' : 'Ôn tập'],
+                ['Phần', isTestMode ? 'Mọi thì' : activeTenseInfo?.name ?? '—'],
+                ['Tiến độ', `${Math.min(answers.length, batch.length)}/${batch.length}`],
+                ['Đúng', `${correctCount}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-3">
+                  <span className="text-[11.5px] text-[var(--voc-ink-3)]">{label}</span>
+                  <span className="text-right text-[12px] font-medium text-[var(--voc-ink)]">{value}</span>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={resetPractice}
+                className="mt-3 w-full border-t border-[var(--voc-line)] pt-3 text-left text-[11.5px] text-[var(--voc-ink-3)] hover:text-[var(--voc-ink)]"
+              >
+                Thoát phiên
+              </button>
+            </div>
+          </aside>
+        </div>
       )}
 
       {phase === 'results' && (
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-8 text-center shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-            <div
-              className="mx-auto flex h-24 w-24 items-center justify-center rounded-full text-4xl font-black"
-              style={{ background: `${correctCount / batch.length >= 0.6 ? '#2E7D32' : '#E65100'}18`, color: correctCount / batch.length >= 0.6 ? '#2E7D32' : '#E65100' }}
-            >
-              {getAccuracy(correctCount, batch.length)}%
-            </div>
-            <h2 className="mt-6 text-2xl font-black text-[var(--voc-text)]">
-              {getResultTone(correctCount, batch.length) === 'Tuyệt vời' ? 'Tuyệt vời!' : getResultTone(correctCount, batch.length) === 'Khá tốt' ? 'Khá tốt!' : 'Cần cố gắng thêm'}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--voc-text-soft)]">
-              {(isTestMode ? 'Kiểm tra tổng hợp' : activeTenseInfo?.name)} - Đúng {correctCount}/{batch.length}
-            </p>
-            {saveStatus === 'error' && (
-              <p className="mt-3 flex items-center justify-center gap-2 text-sm text-amber-700">
-                <AlertTriangle size={15} /> Đã lưu trên máy, chưa đồng bộ do lỗi kết nối.
-              </p>
-            )}
-            <div className="mt-8 flex justify-center gap-4">
-              <button
-                type="button"
-                onClick={restartPractice}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-3 text-sm font-semibold text-[var(--voc-text)]"
-              >
-                <ChevronLeft size={15} /> Chọn thì khác
-              </button>
-              <button
-                type="button"
-                onClick={generateBatch}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
-              >
-                <RefreshCw size={15} /> Làm lại
-              </button>
+        <div className="space-y-4">
+          <div className="panel">
+            <div className="panel__body flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="mono-label">Kết quả</p>
+                <p className="mt-1 font-display text-[44px] font-semibold leading-none tracking-[-0.05em] text-[var(--voc-ink)]">
+                  {getAccuracy(correctCount, batch.length)}%
+                </p>
+                <p className="mt-2 text-[13.5px] text-[var(--voc-ink-2)]">
+                  {getResultTone(correctCount, batch.length)} · {isTestMode ? 'Kiểm tra tổng hợp' : activeTenseInfo?.name} ·
+                  đúng {correctCount}/{batch.length}
+                </p>
+                {saveStatus === 'error' && (
+                  <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[var(--voc-warn)]">
+                    <AlertTriangle size={13} /> Đã lưu trên máy, chưa đồng bộ do lỗi kết nối.
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={restartPractice} className="btn">
+                  <ChevronLeft />
+                  Chọn thì khác
+                </button>
+                <button type="button" onClick={generateBatch} className="btn btn--primary">
+                  <RefreshCw />
+                  Làm lại
+                </button>
+              </div>
             </div>
           </div>
 
           {answers.length > 0 && (
-            <div className="mt-6 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">
-                Chi tiết câu trả lời
-              </p>
-              {answers.map((a, i) => (
-                <div
-                  key={i}
-                  className={`rounded-[20px] border p-5 ${
-                    a.result.isCorrect
-                      ? 'border-green-200 bg-green-50/40'
-                      : 'border-red-200 bg-red-50/40'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
-                      a.result.isCorrect ? 'bg-green-500' : 'bg-red-500'
-                    }`}>{i + 1}</span>
+            <div className="panel">
+              <div className="panel__head">
+                <span className="panel__title">Chi tiết câu trả lời</span>
+                <span className="mono-label">{answers.length} câu</span>
+              </div>
+              <div className="divide-y divide-[var(--voc-line)]">
+                {answers.map((a, i) => (
+                  <div key={i} className="flex gap-3 px-4 py-3">
+                    <span
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]"
+                      style={{
+                        background: a.result.isCorrect ? 'var(--voc-good-soft)' : 'var(--voc-bad-soft)',
+                        color: a.result.isCorrect ? 'var(--voc-good)' : 'var(--voc-bad)',
+                      }}
+                    >
+                      {i + 1}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[var(--voc-text)]">{a.question.question}</p>
-                      <p className="mt-1 text-sm text-[var(--voc-text-soft)]">
-                        Bạn chọn: <span className={a.result.isCorrect ? 'text-green-700' : 'text-red-700'}>{a.selectedAnswer}</span>
+                      <p className="text-[13px] font-medium text-[var(--voc-ink)]">{a.question.question}</p>
+                      <p className="mt-1 text-[12px] text-[var(--voc-ink-2)]">
+                        Bạn chọn:{' '}
+                        <span style={{ color: a.result.isCorrect ? 'var(--voc-good)' : 'var(--voc-bad)' }}>{a.selectedAnswer}</span>
                       </p>
                       {!a.result.isCorrect && (
-                        <p className="mt-1 text-sm text-[var(--voc-text-soft)]">
-                          Đáp án đúng: <span className="font-semibold text-green-700">{a.result.expectedAnswer}</span>
+                        <p className="mt-0.5 text-[12px] text-[var(--voc-ink-2)]">
+                          Đáp án đúng: <span className="font-medium text-[var(--voc-good)]">{a.result.expectedAnswer}</span>
                         </p>
                       )}
-                      <p className="mt-2 text-sm leading-6 text-[var(--voc-text-soft)]">{a.result.explanation}</p>
+                      <p className="mt-1 text-[11.5px] leading-5 text-[var(--voc-ink-3)]">{a.result.explanation}</p>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
       )}
 
       {showHistory && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 pt-12">
-          <div className="mx-4 w-full max-w-4xl rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_24px_50px_var(--voc-shadow-strong)]">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Lịch sử làm bài grammar
-              </p>
-              <div className="flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-10">
+          <div className="w-full max-w-2xl rounded border border-[var(--voc-line-strong)] bg-[var(--voc-panel)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--voc-line)] px-5 py-3.5">
+              <div>
+                <p className="mono-label">Lịch sử</p>
+                <p className="mt-0.5 text-[13px] font-medium text-[var(--voc-ink)]">Phiên luyện ngữ pháp</p>
+              </div>
+              <div className="flex items-center gap-1.5">
                 {history.length > 0 && !loadingHistory && (
                   <>
                     <button
@@ -763,167 +786,155 @@ export default function GrammarReviewPractice({
                       onClick={() => setSelectedHistoryIds(
                         selectedHistoryIds.size === history.length ? new Set() : new Set(history.map((item) => item.id))
                       )}
-                      className="text-xs font-semibold text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]"
+                      className="btn btn--ghost btn--sm"
                     >
-                      {selectedHistoryIds.size === history.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                      {selectedHistoryIds.size === history.length ? 'Bỏ chọn' : 'Chọn hết'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void deleteSelectedHistory()}
                       disabled={selectedHistoryIds.size === 0 || deletingHistory}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn btn--danger btn--sm"
                     >
-                      <Trash2 size={14} /> {deletingHistory ? 'Đang xóa...' : `Xóa (${selectedHistoryIds.size})`}
+                      <Trash2 /> {deletingHistory ? 'Đang xoá…' : `Xoá (${selectedHistoryIds.size})`}
                     </button>
                   </>
                 )}
-                <button type="button" onClick={() => setShowHistory(false)} className="text-sm text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]">
+                <button
+                  type="button"
+                  onClick={() => setShowHistory(false)}
+                  className="btn btn--ghost btn--icon btn--sm"
+                  aria-label="Đóng"
+                >
                   ✕
                 </button>
               </div>
             </div>
-            {loadingHistory ? (
-              <div className="mt-6 flex justify-center py-8">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--voc-accent)] border-t-transparent" />
-              </div>
-            ) : (
-              <>
-                {historyError && (
-                  <p className="mt-4 flex items-center gap-2 text-sm text-red-700">
-                    <AlertTriangle size={15} /> Không tải được lịch sử làm bài, thử lại sau.
-                  </p>
-                )}
-                {historyActionError && (
-                  <p className="mt-4 flex items-center gap-2 text-sm text-red-700">
-                    <AlertTriangle size={15} /> {historyActionError}
-                  </p>
-                )}
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {!historyError && history.length === 0 && (
-                    <p className="text-sm text-[var(--voc-text-soft)]">Chưa có kết quả nào.</p>
-                  )}
-                  {history.map((r) => (
-                    <div
-                      key={r.id}
-                      className="relative rounded-[22px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--voc-accent)]/30 hover:shadow-lg"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedHistoryIds.has(r.id)}
-                        onChange={() => toggleHistorySelection(r.id)}
-                        aria-label={`Chọn phiên ${r.tenseName}`}
-                        className="absolute left-4 top-4 h-4 w-4 accent-[var(--voc-accent)]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void openHistoryDetail(r.id)}
-                        disabled={loadingHistoryDetail}
-                        className="w-full pl-6 text-left disabled:cursor-wait disabled:opacity-60"
-                      >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[var(--voc-text)]">{r.tenseName}</p>
-                          <p className="mt-1 text-xs text-[var(--voc-text-soft)]">{formatSessionDate(r.createdAtUtc)}</p>
-                        </div>
-                        <div className="text-right">
-                          <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                            r.correctAnswers / Math.max(1, r.totalQuestions) >= 0.8
-                              ? 'bg-green-500/10 text-green-700'
-                              : r.correctAnswers / Math.max(1, r.totalQuestions) >= 0.6
-                                ? 'bg-amber-500/10 text-amber-700'
-                                : 'bg-red-500/10 text-red-700'
-                          }`}>
-                            {getAccuracy(r.correctAnswers, r.totalQuestions)}%
-                          </span>
-                          <p className="mt-2 text-sm font-black text-[var(--voc-text)]">
-                            {r.correctAnswers}/{r.totalQuestions}
-                          </p>
-                          <p className="text-xs text-[var(--voc-text-soft)]">{getResultTone(r.correctAnswers, r.totalQuestions)}</p>
-                        </div>
-                      </div>
-                      <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-[var(--voc-text-soft)]">
-                        <div className="rounded-2xl bg-white/60 px-3 py-2">
-                          Đúng: <span className="font-semibold text-[var(--voc-text)]">{r.correctAnswers}</span>
-                        </div>
-                        <div className="rounded-2xl bg-white/60 px-3 py-2">
-                          Sai: <span className="font-semibold text-[var(--voc-text)]">{Math.max(0, r.totalQuestions - r.correctAnswers)}</span>
-                        </div>
-                      </div>
-                      </button>
-                    </div>
-                  ))}
+
+            <div className="max-h-[70vh] overflow-y-auto p-3">
+              {loadingHistory ? (
+                <div className="flex items-center gap-2 px-2 py-8 text-[13px] text-[var(--voc-ink-3)]">
+                  <RefreshCw size={14} className="animate-spin" /> Đang tải…
                 </div>
-              </>
-            )}
+              ) : (
+                <>
+                  {historyError && (
+                    <p className="mb-3 flex items-center gap-2 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-3 py-2 text-[12px] text-[var(--voc-bad)]">
+                      <AlertTriangle size={14} /> Không tải được lịch sử làm bài, thử lại sau.
+                    </p>
+                  )}
+                  {historyActionError && (
+                    <p className="mb-3 flex items-center gap-2 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-3 py-2 text-[12px] text-[var(--voc-bad)]">
+                      <AlertTriangle size={14} /> {historyActionError}
+                    </p>
+                  )}
+                  {!historyError && history.length === 0 && (
+                    <p className="px-2 py-10 text-center text-[13px] text-[var(--voc-ink-3)]">Chưa có phiên nào.</p>
+                  )}
+                  <div className="divide-y divide-[var(--voc-line)]">
+                    {history.map((r) => (
+                      <div key={r.id} className="flex items-center gap-3 px-2 py-2.5">
+                        <input
+                          type="checkbox"
+                          checked={selectedHistoryIds.has(r.id)}
+                          onChange={() => toggleHistorySelection(r.id)}
+                          aria-label={`Chọn phiên ${r.tenseName}`}
+                          className="h-3.5 w-3.5 shrink-0 accent-[var(--voc-accent)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void openHistoryDetail(r.id)}
+                          disabled={loadingHistoryDetail}
+                          className="flex min-w-0 flex-1 items-center justify-between gap-4 text-left disabled:cursor-wait disabled:opacity-60"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-medium text-[var(--voc-ink)]">{r.tenseName}</span>
+                            <span className="mt-0.5 block text-[11px] text-[var(--voc-ink-3)]">
+                              {formatSessionDate(r.createdAtUtc)} · {r.correctAnswers}/{r.totalQuestions} câu đúng
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="badge badge--accent">{getAccuracy(r.correctAnswers, r.totalQuestions)}%</span>
+                            <span className="mt-1 block text-[10.5px] text-[var(--voc-ink-3)]">
+                              {getResultTone(r.correctAnswers, r.totalQuestions)}
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {historyDetail && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 pt-12">
-          <div className="mx-4 w-full max-w-4xl rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_24px_50px_var(--voc-shadow-strong)]">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                {historyDetail.session.tenseName} - {formatSessionDate(historyDetail.session.createdAtUtc)}
-              </p>
-              <button type="button" onClick={() => setHistoryDetail(null)} className="text-sm text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-10">
+          <div className="w-full max-w-3xl rounded border border-[var(--voc-line-strong)] bg-[var(--voc-panel)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--voc-line)] px-5 py-3.5">
+              <div>
+                <p className="mono-label">{formatSessionDate(historyDetail.session.createdAtUtc)}</p>
+                <p className="mt-0.5 text-[13px] font-medium text-[var(--voc-ink)]">{historyDetail.session.tenseName}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryDetail(null)}
+                className="btn btn--ghost btn--icon btn--sm"
+                aria-label="Đóng"
+              >
                 ✕
               </button>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[22px] bg-[var(--voc-panel-muted)] p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Đúng</p>
-                <p className="mt-2 text-2xl font-black text-[var(--voc-text)]">{historyDetail.session.correctAnswers}</p>
+
+            <div className="stat-strip m-3">
+              <div className="stat">
+                <p className="stat__label">Đúng</p>
+                <p className="stat__value">{historyDetail.session.correctAnswers}</p>
               </div>
-              <div className="rounded-[22px] bg-[var(--voc-panel-muted)] p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Tổng câu</p>
-                <p className="mt-2 text-2xl font-black text-[var(--voc-text)]">{historyDetail.session.totalQuestions}</p>
+              <div className="stat">
+                <p className="stat__label">Tổng câu</p>
+                <p className="stat__value">{historyDetail.session.totalQuestions}</p>
               </div>
-              <div className="rounded-[22px] bg-[var(--voc-panel-muted)] p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">Tỉ lệ</p>
-                <p className="mt-2 text-2xl font-black text-[var(--voc-text)]">
+              <div className="stat">
+                <p className="stat__label">Tỉ lệ</p>
+                <p className="stat__value">
                   {getAccuracy(historyDetail.session.correctAnswers, historyDetail.session.totalQuestions)}%
                 </p>
               </div>
             </div>
-            <div className="mt-4 max-h-[62vh] space-y-3 overflow-y-auto pr-1">
+
+            <div className="max-h-[58vh] divide-y divide-[var(--voc-line)] overflow-y-auto border-t border-[var(--voc-line)]">
               {historyDetail.attempts.map((a, i) => (
-                <div
-                  key={a.questionId || i}
-                  className={`rounded-[20px] border p-4 ${
-                    a.isCorrect ? 'border-green-200 bg-green-50/40' : 'border-red-200 bg-red-50/40'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
-                      a.isCorrect ? 'bg-green-500' : 'bg-red-500'
-                    }`}>{i + 1}</span>
-                    <div className="min-w-0 flex-1 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                          {a.questionType === 'fill_in_blank' ? 'Điền vào chỗ trống' : 'Trắc nghiệm'}
-                        </span>
-                        <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                          a.isCorrect ? 'bg-green-500/10 text-green-700' : 'bg-red-500/10 text-red-700'
-                        }`}>
-                          {a.isCorrect ? 'Đúng' : 'Sai'}
-                        </span>
-                      </div>
-                      <p className="text-sm font-semibold leading-6 text-[var(--voc-text)]">{a.questionText}</p>
-                      <div className="grid gap-2 md:grid-cols-2">
-                        <div className="rounded-2xl bg-white/70 px-3 py-2 text-sm text-[var(--voc-text-soft)]">
-                          <span className="block text-[11px] uppercase tracking-[0.16em]">Bạn đã trả lời</span>
-                          <span className={`mt-1 block font-semibold ${a.isCorrect ? 'text-green-700' : 'text-red-700'}`}>{a.userAnswer}</span>
-                        </div>
-                        <div className="rounded-2xl bg-white/70 px-3 py-2 text-sm text-[var(--voc-text-soft)]">
-                          <span className="block text-[11px] uppercase tracking-[0.16em]">Đáp án đúng</span>
-                          <span className="mt-1 block font-semibold text-green-700">{a.correctAnswer}</span>
-                        </div>
-                      </div>
-                      <p className="rounded-2xl bg-white/70 px-3 py-3 text-sm leading-6 text-[var(--voc-text-soft)]">
-                        {a.explanation}
-                      </p>
+                <div key={a.questionId || i} className="flex gap-3 px-4 py-3">
+                  <span
+                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[10px]"
+                    style={{
+                      background: a.isCorrect ? 'var(--voc-good-soft)' : 'var(--voc-bad-soft)',
+                      color: a.isCorrect ? 'var(--voc-good)' : 'var(--voc-bad)',
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="badge">{a.questionType === 'fill_in_blank' ? 'Điền từ' : 'Trắc nghiệm'}</span>
+                      <span className={a.isCorrect ? 'badge badge--good' : 'badge badge--bad'}>
+                        {a.isCorrect ? 'Đúng' : 'Sai'}
+                      </span>
                     </div>
+                    <p className="mt-1.5 text-[13px] font-medium leading-6 text-[var(--voc-ink)]">{a.questionText}</p>
+                    <p className="mt-1 text-[12px] text-[var(--voc-ink-2)]">
+                      Bạn trả lời:{' '}
+                      <span style={{ color: a.isCorrect ? 'var(--voc-good)' : 'var(--voc-bad)' }}>{a.userAnswer}</span>
+                    </p>
+                    {!a.isCorrect && (
+                      <p className="mt-0.5 text-[12px] text-[var(--voc-ink-2)]">
+                        Đáp án đúng: <span className="font-medium text-[var(--voc-good)]">{a.correctAnswer}</span>
+                      </p>
+                    )}
+                    <p className="mt-1 text-[11.5px] leading-5 text-[var(--voc-ink-3)]">{a.explanation}</p>
                   </div>
                 </div>
               ))}

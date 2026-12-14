@@ -104,33 +104,6 @@ function resolveMeaningSuggestion(suggestion: VocabularyAiSuggestion, fallbackWo
   return ''
 }
 
-function SectionHeader({
-  label,
-  title,
-}: {
-  label: string
-  title: string
-}) {
-  return (
-    <div className="mb-5 flex items-center justify-between gap-4">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-          {label}
-        </p>
-        <h2
-          className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          {title}
-        </h2>
-      </div>
-      <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
-        <BookMarked size={18} />
-      </div>
-    </div>
-  )
-}
-
 function ExampleEditor({
   examples,
   onChange,
@@ -156,45 +129,39 @@ function ExampleEditor({
   return (
     <div className="space-y-3">
       {examples.map((example, index) => (
-        <div key={`${index}-${example.displayOrder}`} className="rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--voc-accent)]/70">
-              Ví dụ {index + 1}
-            </p>
+        <div key={`${index}-${example.displayOrder}`} className="rounded border border-[var(--voc-line)] bg-[var(--voc-paper-2)] p-3.5">
+          <div className="mb-2.5 flex items-center justify-between">
+            <p className="mono-label">Ví dụ {index + 1}</p>
             {examples.length > 1 && (
               <button
                 type="button"
                 onClick={() => removeExample(index)}
-                className="text-xs text-red-500 hover:text-red-700"
+                className="text-[11.5px] text-[var(--voc-bad)] hover:underline"
               >
                 Xoá
               </button>
             )}
           </div>
-          <div className="grid gap-3">
+          <div className="grid gap-2.5">
             <textarea
               value={example.englishText}
               onChange={(event) => updateExample(index, { englishText: event.target.value })}
               rows={2}
               placeholder="Câu ví dụ tiếng Anh"
-              className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
+              className="textarea bg-[var(--voc-panel)] text-[13px]"
             />
             <textarea
               value={example.vietnameseMeaning}
               onChange={(event) => updateExample(index, { vietnameseMeaning: event.target.value })}
               rows={2}
               placeholder="Nghĩa tiếng Việt"
-              className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
+              className="textarea bg-[var(--voc-panel)] text-[13px]"
             />
           </div>
         </div>
       ))}
       {onAddExample && (
-        <button
-          type="button"
-          onClick={onAddExample}
-          className="rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] transition-colors hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
-        >
+        <button type="button" onClick={onAddExample} className="btn btn--sm">
           + Thêm ví dụ
         </button>
       )}
@@ -219,32 +186,22 @@ function BandProgressPanel({ bands }: { bands: Band[] }) {
   const maxCount = Math.max(...bands.map((band) => band.vocabularyCount), 1)
 
   return (
-    <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-      <SectionHeader label="Tiến độ band" title="Từ của bạn được phân bố như thế nào" />
-
-      <div className="space-y-4">
+    <div className="panel">
+      <div className="panel__head">
+        <span className="panel__title">Phân bố theo band</span>
+        <span className="mono-label">{bands.length} band</span>
+      </div>
+      <div className="panel__body">
         {bands.map((band) => {
-          const width = `${Math.max((band.vocabularyCount / maxCount) * 100, band.vocabularyCount > 0 ? 10 : 0)}%`
-
+          const width = `${Math.max((band.vocabularyCount / maxCount) * 100, band.vocabularyCount > 0 ? 6 : 0)}%`
           return (
-            <div key={band.id} className="rounded-[24px] bg-[var(--voc-panel-muted)] p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-[var(--voc-text)]">{band.name}</p>
-                  <p className="mt-1 text-sm text-[var(--voc-text-soft)]">
-                    {band.description || 'Nhóm từ theo cấp độ IELTS'}
-                  </p>
-                </div>
-                <span className="rounded-full bg-[var(--voc-accent-soft)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
-                  {band.vocabularyCount}
-                </span>
+            <div key={band.id} className="py-2">
+              <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                <span className="truncate text-[12.5px] font-medium text-[var(--voc-ink)]">{band.name}</span>
+                <span className="shrink-0 font-mono text-[10.5px] text-[var(--voc-ink-3)]">{band.vocabularyCount}</span>
               </div>
-
-              <div className="mt-4 h-3 overflow-hidden rounded-full bg-[var(--voc-surface-strong)]">
-                <div
-                  className="h-full rounded-full bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_42%,var(--voc-accent-bright)_100%)]"
-                  style={{ width }}
-                />
+              <div className="progress">
+                <div className="progress__bar" style={{ width }} />
               </div>
             </div>
           )
@@ -309,9 +266,7 @@ function SelectOrInput({ label, value, onChange, options, placeholder }: SelectO
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">
-        {label}
-      </label>
+      <label className="field__label">{label}</label>
       <div className="relative">
         <input
           ref={inputRef}
@@ -322,32 +277,33 @@ function SelectOrInput({ label, value, onChange, options, placeholder }: SelectO
             inputRef.current?.select()
           }}
           placeholder={placeholder}
-          className="w-full rounded-2xl border border-[var(--voc-border)] bg-white pl-4 pr-10 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
+          className="input pr-10"
         />
         <button
           type="button"
           onClick={() => (isOpen ? setIsOpen(false) : openShowingAllOptions())}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--voc-ink-3)] hover:text-[var(--voc-ink)]"
+          aria-label="Mở danh sách"
         >
-          <ChevronDown size={16} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown size={15} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-[var(--voc-border)] bg-white p-2 shadow-lg">
+        <div className="absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded border border-[var(--voc-line-strong)] bg-[var(--voc-panel)] p-1 shadow-lg">
           {visibleOptions.length > 0 ? (
             visibleOptions.map((option) => (
               <button
                 key={option.id}
                 type="button"
                 onClick={() => handleSelectOption(option)}
-                className="w-full rounded-xl px-4 py-2.5 text-left text-sm text-[var(--voc-text)] transition-colors hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
+                className="w-full rounded px-3 py-2 text-left text-[13px] text-[var(--voc-ink)] transition-colors hover:bg-[var(--voc-paper-2)]"
               >
                 {option.name}
               </button>
             ))
           ) : (
-            <div className="px-4 py-2.5 text-sm text-[var(--voc-text-soft)] italic">
+            <div className="px-3 py-2 text-[12.5px] italic text-[var(--voc-ink-3)]">
               {value.trim() ? `Mới: "${value}" (sẽ được tạo)` : 'Không có lựa chọn nào'}
             </div>
           )}
@@ -825,156 +781,146 @@ export default function VocabularyPage() {
     }
   }
 
-  const hero = (
-    <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="rounded-[30px] bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_45%,var(--voc-accent-bright)_100%)] p-6 text-white shadow-[0_28px_54px_rgba(134,16,39,0.24)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/74">
-          Words
-        </p>
-        <h2
-          className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Thư viện từ vựng của bạn.
-        </h2>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-        {[
-          ['Words', totalItems.toString()],
-          ['Bands', bands.length.toString()],
-          ['Topics', topics.length.toString()],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] px-5 py-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">{label}</p>
-            <p
-              className="mt-3 text-3xl font-black text-[var(--voc-text)]"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
-              {value}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-
   return (
     <MainLayout
-      eyebrow="Từ vựng"
-      title="Quản lý từ vựng."
-      description="Tất cả các từ của bạn."
-      hero={hero}
+      eyebrow="Sổ từ"
+      title="Sổ từ"
+      description="Tra cứu, lọc và ôn lại toàn bộ từ bạn đang học. Tìm kiếm là cách nhanh nhất để mở một từ."
       actionSlot={
-        <button
-          type="button"
-          onClick={resetVocabularyForm}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
-        >
-          <BookMarked size={15} />
-          Từ mới
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => navigate(`/vocabulary/filter?${serializeVocabularyFilters(appliedFilters).toString()}`)}
+            className="btn"
+          >
+            <SlidersHorizontal />
+            Bộ lọc nâng cao
+          </button>
+          {isAdmin && (
+            <button type="button" onClick={resetVocabularyForm} className="btn btn--primary">
+              <BookMarked />
+              Từ mới
+            </button>
+          )}
+        </>
       }
     >
       {error && (
-        <div className="mb-6 rounded-3xl border border-[var(--voc-border)] bg-[var(--voc-accent-soft)] px-5 py-4 text-sm text-[var(--voc-accent)]">
+        <div className="mt-5 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-3 text-[13px] text-[var(--voc-bad)]">
           {error}
         </div>
       )}
 
-      <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <SectionHeader label="Thư viện từ vựng" title="Tìm kiếm và ôn lại từ của bạn" />
+      <div className="stat-strip mt-6">
+        <div className="stat">
+          <p className="stat__label">Từ trong sổ</p>
+          <p className="stat__value">{totalItems.toLocaleString('vi-VN')}</p>
+        </div>
+        <div className="stat">
+          <p className="stat__label">Band</p>
+          <p className="stat__value">{bands.length}</p>
+        </div>
+        <div className="stat">
+          <p className="stat__label">Chủ đề</p>
+          <p className="stat__value">{topics.length}</p>
+        </div>
+        <div className="stat">
+          <p className="stat__label">Đang lọc</p>
+          <p className="stat__value">{countActiveVocabularyFilters(appliedFilters)}</p>
+        </div>
+      </div>
 
-          {/* docs/report/2026-08-30-vocabulary-basic-advanced-filter-plan.md
-              (4.1): search stays always-visible; "Bộ lọc" (basic, inline
-              popover) and "Bộ lọc nâng cao" (navigates away) sit next to it
-              at equal visual weight, not nested inside the search box where
-              they used to read as part of the input itself. */}
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="flex flex-1 items-center rounded-2xl border border-[var(--voc-border)] bg-white px-4">
-              <Search size={16} className="text-[var(--voc-text-soft)]" />
-              <input
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Tìm từ hoặc nghĩa"
-                className="w-full bg-transparent px-3 py-4 text-sm outline-none"
-              />
-            </div>
-            <div className="flex gap-2">
-              <BasicFilterPopover
-                bands={bands}
-                topics={topics}
-                appliedFilters={appliedFilters}
-                activeCount={countActiveVocabularyFilters(appliedFilters)}
-                onApply={applyFilters}
-              />
-              <button
-                type="button"
-                onClick={() => navigate(`/vocabulary/filter?${serializeVocabularyFilters(appliedFilters).toString()}`)}
-                className="flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-4 text-sm font-semibold text-[var(--voc-text)] transition-colors hover:border-[var(--voc-accent)]/40"
-              >
-                <SlidersHorizontal size={16} />
-                <span className="hidden sm:inline">Bộ lọc nâng cao</span>
-              </button>
+      <section className="page-section grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+        <div>
+          <div className="panel">
+            <div className="panel__body">
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <div className="relative flex-1">
+                  <Search
+                    size={15}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--voc-ink-3)]"
+                  />
+                  <input
+                    value={searchInput}
+                    onChange={(event) => setSearchInput(event.target.value)}
+                    placeholder="Tìm từ hoặc nghĩa…"
+                    className="input pl-9"
+                  />
+                </div>
+                <BasicFilterPopover
+                  bands={bands}
+                  topics={topics}
+                  appliedFilters={appliedFilters}
+                  activeCount={countActiveVocabularyFilters(appliedFilters)}
+                  onApply={applyFilters}
+                />
+              </div>
+
+              {countActiveVocabularyFilters(appliedFilters) > 0 && (
+                <div className="mt-3">
+                  <ActiveFilterChips filters={appliedFilters} bands={bands} topics={topics} onChange={applyFilters} />
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="mt-3">
-            <ActiveFilterChips filters={appliedFilters} bands={bands} topics={topics} onChange={applyFilters} />
-          </div>
-
-          <div className="mt-6 space-y-2.5">
+          <div className="panel mt-4">
             {isLoading ? (
-              <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Đang tải...
+              <div className="empty">
+                <p className="empty__title">Đang tải…</p>
               </div>
             ) : vocabularyItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Không có từ nào khớp với tìm kiếm/bộ lọc.
+              <div className="empty">
+                <p className="empty__title">Không có từ nào khớp</p>
+                <p className="empty__text">Thử bỏ bớt từ khoá hoặc bộ lọc đang áp dụng.</p>
               </div>
             ) : (
-              vocabularyItems.map((item) => (
-                <div key={item.id} className="rounded-[20px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3.5 shadow-[0_8px_20px_var(--voc-shadow-soft)]">
-                  <div className="flex items-start gap-3">
+              <div className="list">
+                {vocabularyItems.map((item) => (
+                  <div key={item.id} className="list-row items-start">
                     <div className="min-w-0 flex-1">
-                      <h3
-                        className="break-words text-lg font-black tracking-[-0.03em] text-[var(--voc-text)]"
-                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                      >
-                        {item.word}
-                      </h3>
-                      <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/vocabulary/${item.id}`)}
+                          className="text-left font-display text-[15px] font-semibold tracking-[-0.015em] text-[var(--voc-ink)] hover:text-[var(--voc-accent)]"
+                        >
+                          {item.word}
+                        </button>
                         {item.partOfSpeech && (
-                          <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--voc-accent)]">
+                          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--voc-ink-3)]">
                             {item.partOfSpeech}
                           </span>
                         )}
                         {item.pronunciation && (
-                          <span className="text-xs text-[var(--voc-text-soft)]">{item.pronunciation}</span>
+                          <span className="text-[11.5px] text-[var(--voc-ink-3)]">{item.pronunciation}</span>
                         )}
                       </div>
-                      <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-[var(--voc-text-soft)]">
+                      <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-5 text-[var(--voc-ink-2)]">
                         {item.meaning}
                       </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        <span className="badge">{item.bandName}</span>
+                        <span className="badge">{item.topicName}</span>
+                      </div>
                     </div>
 
-                    <div className="flex shrink-0 gap-1">
+                    <div className="flex shrink-0 gap-0.5">
                       <button
                         type="button"
                         onClick={() => pronounceWord(item.word)}
                         aria-label="Nghe phát âm"
-                        className="rounded-xl border border-[var(--voc-border)] bg-white p-2 text-[var(--voc-text)] transition-colors hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
+                        className="btn btn--ghost btn--icon btn--sm"
                       >
-                        <Volume2 size={15} />
+                        <Volume2 />
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate(`/vocabulary/${item.id}`)}
                         aria-label="Xem chi tiết"
-                        className="rounded-xl border border-[var(--voc-border)] bg-white p-2 text-[var(--voc-text)] transition-colors hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
+                        className="btn btn--ghost btn--icon btn--sm"
                       >
-                        <Eye size={15} />
+                        <Eye />
                       </button>
                       {isAdmin && (
                         <>
@@ -982,84 +928,79 @@ export default function VocabularyPage() {
                             type="button"
                             onClick={() => {
                               void startEditVocabulary(item)
+                              window.scrollTo({ top: 0, behavior: 'smooth' })
                             }}
                             aria-label="Sửa"
-                            className="rounded-xl border border-[var(--voc-border)] bg-white p-2 text-[var(--voc-text)] transition-colors hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
+                            className="btn btn--ghost btn--icon btn--sm"
                           >
-                            <Pencil size={15} />
+                            <Pencil />
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              void deleteVocabulary(item.id)
-                            }}
+                            onClick={() => void deleteVocabulary(item.id)}
                             aria-label="Xoá"
-                            className="rounded-xl border border-[var(--voc-border)] bg-white p-2 text-[var(--voc-text)] transition-colors hover:bg-red-50 hover:text-red-600"
+                            className="btn btn--ghost btn--icon btn--sm text-[var(--voc-bad)]"
                           >
-                            <Trash2 size={15} />
+                            <Trash2 />
                           </button>
                         </>
                       )}
                     </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
-          </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[var(--voc-text-soft)]">
-              Đang hiển thị trang {page} / {Math.max(totalPages, 1)}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => Math.max(current - 1, 1))}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                <ChevronLeft size={15} />
-                Trước
-              </button>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                Tiếp
-                <ChevronRight size={15} />
-              </button>
-            </div>
+            {!isLoading && vocabularyItems.length > 0 && (
+              <div className="panel__foot flex items-center justify-between gap-3">
+                <span className="mono-label">
+                  Trang {page} / {Math.max(totalPages, 1)}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((current) => Math.max(current - 1, 1))}
+                    className="btn btn--sm"
+                  >
+                    <ChevronLeft />
+                    Trước
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+                    className="btn btn--sm"
+                  >
+                    Tiếp
+                    <ChevronRight />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="space-y-6">
+        <aside className="space-y-4">
           <BandProgressPanel bands={bands} />
 
-          {!isAdmin && (
-            <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 text-center shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-              <p className="text-sm text-[var(--voc-text-soft)]">
-                Kho từ vựng được quản trị viên biên soạn và quản lý chung cho mọi tài khoản. Bạn có thể tra cứu và luyện tập, nhưng chỉ quản trị viên mới thêm/sửa/xoá được từ vựng.
-              </p>
-            </div>
-          )}
-
-          {isAdmin && (
-          <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-            <SectionHeader
-              label={editingVocabularyId ? 'Sửa từ' : 'Từ mới'}
-              title={editingVocabularyId ? 'Cập nhật mục từ vựng' : 'Tạo mục từ vựng'}
-            />
-
-            <div className="space-y-3">
-              <div className="rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--voc-text)]">Tự điền bằng AI</p>
-                    <p className="mt-1 text-xs text-[var(--voc-text-soft)]">
-                      Gợi ý nghĩa, từ loại, phát âm và ví dụ.
-                    </p>
+          {isAdmin ? (
+            <div className="panel">
+              <div className="panel__head">
+                <span className="panel__title">
+                  {editingVocabularyId ? 'Sửa từ' : 'Thêm từ'}
+                </span>
+                {editingVocabularyId && (
+                  <button type="button" onClick={resetVocabularyForm} className="btn btn--ghost btn--sm">
+                    Huỷ sửa
+                  </button>
+                )}
+              </div>
+              <div className="panel__body space-y-3">
+                <div className="flex items-center justify-between gap-3 rounded border border-[var(--voc-line)] bg-[var(--voc-paper-2)] px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-medium text-[var(--voc-ink)]">Tự điền bằng AI</p>
+                    <p className="text-[11px] leading-4 text-[var(--voc-ink-3)]">Nghĩa, từ loại, phát âm, ví dụ.</p>
                   </div>
                   <button
                     type="button"
@@ -1067,176 +1008,132 @@ export default function VocabularyPage() {
                     onClick={() => {
                       void autofillVocabulary()
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--voc-text)] transition-all hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="btn btn--sm shrink-0"
                   >
-                    <Bot size={15} />
-                    {isAnalyzing ? 'Đang chuẩn bị gợi ý...' : 'Tự điền bằng AI'}
+                    <Bot />
+                    {isAnalyzing ? 'Đang tạo…' : 'Tự điền'}
+                  </button>
+                </div>
+
+                {lastSuggestion && (
+                  <div className="border border-[var(--voc-line)] bg-[var(--voc-panel)] p-3">
+                    <p className="mono-label">Gợi ý — kiểm tra trước khi lưu</p>
+                    {lastSuggestion.englishDefinition && (
+                      <p className="mt-1.5 text-[12px] leading-5 text-[var(--voc-ink-2)]">
+                        {lastSuggestion.englishDefinition}
+                      </p>
+                    )}
+                    {lastSuggestion.meaningCandidates.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {lastSuggestion.meaningCandidates.map((candidate) => (
+                          <span key={candidate} className="badge">
+                            {candidate}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {lastSuggestion.relatedForms.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {lastSuggestion.relatedForms.map((form) => (
+                          <span key={`${form.word}-${form.partOfSpeech}`} className="badge">
+                            {form.word} · {form.partOfSpeech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {[
+                  { key: 'word', label: 'Từ', placeholder: 'ví dụ: compelling' },
+                  { key: 'meaning', label: 'Nghĩa', placeholder: 'Nghĩa tiếng Việt' },
+                  { key: 'partOfSpeech', label: 'Từ loại', placeholder: 'noun / verb / adjective' },
+                  { key: 'pronunciation', label: 'Phát âm', placeholder: '/kəmˈpel.ɪŋ/' },
+                ].map((field) => (
+                  <label key={field.key} className="field">
+                    <span className="field__label">{field.label}</span>
+                    <input
+                      value={vocabularyForm[field.key as keyof VocabularyFormState] as string}
+                      onChange={(event) =>
+                        setVocabularyForm((current) => ({
+                          ...current,
+                          [field.key]: event.target.value,
+                        }))
+                      }
+                      placeholder={field.placeholder}
+                      className="input"
+                    />
+                  </label>
+                ))}
+
+                <div className="grid gap-3">
+                  <SelectOrInput
+                    label="Band"
+                    value={bandInput}
+                    onChange={(name, id) => {
+                      setBandInput(name)
+                      setVocabularyForm((current) => ({
+                        ...current,
+                        bandId: id,
+                      }))
+                    }}
+                    options={bands}
+                    placeholder="ví dụ: IELTS 7.0"
+                  />
+
+                  <SelectOrInput
+                    label="Topic"
+                    value={topicInput}
+                    onChange={(name, id) => {
+                      setTopicInput(name)
+                      setVocabularyForm((current) => ({
+                        ...current,
+                        topicId: id,
+                      }))
+                    }}
+                    options={topics}
+                    placeholder="ví dụ: Business"
+                  />
+                </div>
+
+                <div>
+                  <p className="field__label">Câu ví dụ</p>
+                  <ExampleEditor
+                    examples={vocabularyForm.examples}
+                    onChange={(examples) => setVocabularyForm((current) => ({ ...current, examples }))}
+                    onAddExample={addExample}
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={!canSubmitVocabulary || isSaving}
+                    onClick={() => {
+                      void submitVocabulary()
+                    }}
+                    className="btn btn--primary"
+                  >
+                    <Save />
+                    {isSaving ? 'Đang lưu…' : editingVocabularyId ? 'Lưu thay đổi' : 'Tạo từ'}
+                  </button>
+                  <button type="button" onClick={resetVocabularyForm} className="btn">
+                    Đặt lại
                   </button>
                 </div>
               </div>
-
-              {lastSuggestion && (
-                <div className="rounded-[24px] border border-[var(--voc-border)] bg-white p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-[var(--voc-text)]">
-                      Gợi ý đã sẵn sàng — kiểm tra lại trước khi lưu
-                    </p>
-                    <span className="rounded-full bg-[var(--voc-accent-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--voc-accent)]">
-                      {Math.max(lastSuggestion.examples.length, 0)} ví dụ
-                    </span>
-                  </div>
-
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {/* Cột 1: English definition */}
-                    <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                        Định nghĩa tiếng Anh
-                      </p>
-                      <p className="mt-2 text-sm text-[var(--voc-text)]">
-                        {lastSuggestion.englishDefinition || 'Định nghĩa đang được chuẩn bị.'}
-                      </p>
-                    </div>
-
-                    {/* Cột 2: Các lựa chọn nghĩa (Chỉ hiển thị nếu có phần tử) */}
-                    {lastSuggestion.meaningCandidates && lastSuggestion.meaningCandidates.length > 0 ? (
-                      <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                          Các lựa chọn nghĩa
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {lastSuggestion.meaningCandidates.map((candidate) => (
-                            <span
-                              key={candidate}
-                              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--voc-text)]"
-                            >
-                              {candidate}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ) : (
-                      /* Ô trống dự phòng nếu không có dữ liệu để giữ nguyên layout 3 cột */
-                      <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3 opacity-50">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                          Các lựa chọn nghĩa
-                        </p>
-                        <p className="mt-2 text-xs text-[var(--voc-text-soft)]">Không có lựa chọn nào.</p>
-                      </div>
-                    )}
-
-                    {/* Cột 3: Họ từ */}
-                    <div className="rounded-2xl bg-[var(--voc-panel-muted)] p-3">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">
-                        Họ từ
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {lastSuggestion.relatedForms && lastSuggestion.relatedForms.length > 0 ? (
-                          lastSuggestion.relatedForms.map((form) => (
-                            <span
-                              key={`${form.word}-${form.partOfSpeech}`}
-                              className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--voc-text)]"
-                            >
-                              {form.word} · {form.partOfSpeech}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-xs text-[var(--voc-text-soft)]">Chưa có dạng từ khác.</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {[
-                { key: 'word', label: 'Từ', placeholder: 'ví dụ: compelling hoặc hấp dẫn' },
-                { key: 'meaning', label: 'Nghĩa', placeholder: 'Nghĩa tiếng Việt' },
-                { key: 'partOfSpeech', label: 'Từ loại', placeholder: 'noun / verb / adjective' },
-                { key: 'pronunciation', label: 'Phát âm', placeholder: '/kəmˈpel.ɪŋ/' },
-              ].map((field) => (
-                <div key={field.key}>
-                  <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">
-                    {field.label}
-                  </label>
-                  <input
-                    value={vocabularyForm[field.key as keyof VocabularyFormState] as string}
-                    onChange={(event) =>
-                      setVocabularyForm((current) => ({
-                        ...current,
-                        [field.key]: event.target.value,
-                      }))
-                    }
-                    placeholder={field.placeholder}
-                    className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-                  />
-                </div>
-              ))}
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <SelectOrInput
-                  label="Band"
-                  value={bandInput}
-                  onChange={(name, id) => {
-                    setBandInput(name)
-                    setVocabularyForm((current) => ({
-                      ...current,
-                      bandId: id,
-                    }))
-                  }}
-                  options={bands}
-                  placeholder="ví dụ: IELTS 7.0 hoặc tùy chỉnh"
-                />
-
-                <SelectOrInput
-                  label="Topic"
-                  value={topicInput}
-                  onChange={(name, id) => {
-                    setTopicInput(name)
-                    setVocabularyForm((current) => ({
-                      ...current,
-                      topicId: id,
-                    }))
-                  }}
-                  options={topics}
-                  placeholder="ví dụ: Business hoặc tùy chỉnh"
-                />
-              </div>
-
-              <div className="pt-2">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--voc-text-soft)]">
-                  Câu ví dụ
+            </div>
+          ) : (
+            <div className="panel">
+              <div className="panel__body">
+                <p className="text-[12.5px] leading-6 text-[var(--voc-ink-3)]">
+                  Kho từ được quản trị viên biên soạn chung. Bạn có thể tra cứu và luyện tập; chỉ quản trị viên
+                  mới thêm, sửa hoặc xoá từ.
                 </p>
-                <ExampleEditor
-                  examples={vocabularyForm.examples}
-                  onChange={(examples) => setVocabularyForm((current) => ({ ...current, examples }))}
-                  onAddExample={addExample}
-                />
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={!canSubmitVocabulary || isSaving}
-                  onClick={() => {
-                    void submitVocabulary()
-                  }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Save size={15} />
-                  {isSaving ? 'Đang lưu...' : editingVocabularyId ? 'Cập nhật từ' : 'Tạo từ'}
-                </button>
-                <button
-                  type="button"
-                  onClick={resetVocabularyForm}
-                  className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
-                >
-                  Đặt lại form
-                </button>
               </div>
             </div>
-          </div>
           )}
-        </div>
+        </aside>
       </section>
     </MainLayout>
   )

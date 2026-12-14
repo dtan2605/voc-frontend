@@ -27,9 +27,6 @@ export default function BasicFilterPopover({
   const containerRef = useRef<HTMLDivElement>(null)
 
   const openPopover = () => {
-    // Hydrate the draft from what's actually applied every time it opens -
-    // otherwise reopening after applying elsewhere (e.g. from the advanced
-    // page) would show stale selections.
     setDraftBandId(appliedFilters.bandIds[0] ?? '')
     setDraftTopicId(appliedFilters.topicIds[0] ?? '')
     setIsOpen(true)
@@ -68,65 +65,53 @@ export default function BasicFilterPopover({
         type="button"
         onClick={() => (isOpen ? setIsOpen(false) : openPopover())}
         aria-expanded={isOpen}
-        className="flex h-full items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-4 text-sm font-semibold text-[var(--voc-text)] transition-colors hover:border-[var(--voc-accent)]/40"
+        className="btn h-full"
       >
-        <Filter size={16} />
+        <Filter />
         Bộ lọc
-        {activeCount > 0 && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--voc-accent)] px-1.5 text-[11px] font-bold text-white">
-            {activeCount}
-          </span>
-        )}
+        {activeCount > 0 && <span className="badge badge--accent ml-1">{activeCount}</span>}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[var(--voc-border)] bg-white p-4 shadow-xl">
-          <p className="text-sm font-bold text-[var(--voc-text)]">Bộ lọc</p>
+        <div className="absolute right-0 z-50 mt-1.5 w-72 rounded border border-[var(--voc-line-strong)] bg-[var(--voc-panel)] p-4 shadow-lg">
+          <p className="text-[13px] font-medium text-[var(--voc-ink)]">Lọc nhanh</p>
 
-          <div className="mt-3">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--voc-text-soft)]">
-              Band
-            </label>
+          <label className="field mt-3">
+            <span className="field__label">Band</span>
             <select
               value={draftBandId}
               onChange={(event) => setDraftBandId(event.target.value ? Number(event.target.value) : '')}
-              className="w-full rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--voc-accent)]"
+              className="select"
             >
               <option value="">Tất cả</option>
               {bands.map((band) => (
                 <option key={band.id} value={band.id}>{band.name}</option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <div className="mt-3">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--voc-text-soft)]">
-              Chủ đề
-            </label>
+          <label className="field mt-3">
+            <span className="field__label">Chủ đề</span>
             <select
               value={draftTopicId}
               onChange={(event) => setDraftTopicId(event.target.value ? Number(event.target.value) : '')}
-              className="w-full rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2.5 text-sm outline-none focus:border-[var(--voc-accent)]"
+              className="select"
             >
               <option value="">Tất cả</option>
               {topics.map((topic) => (
                 <option key={topic.id} value={topic.id}>{topic.name}</option>
               ))}
             </select>
-          </div>
+          </label>
 
           <div className="mt-4 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => apply('', '')}
-              className="rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--voc-text)]"
-            >
+            <button type="button" onClick={() => apply('', '')} className="btn btn--sm">
               Xoá bộ lọc
             </button>
             <button
               type="button"
               onClick={() => apply(draftBandId, draftTopicId)}
-              className="ml-auto rounded-xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-2 text-sm font-bold text-white"
+              className="btn btn--primary btn--sm ml-auto"
             >
               Áp dụng
             </button>

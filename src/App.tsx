@@ -16,8 +16,6 @@ const FilterPage = lazy(() => import('./pages/vocabulary/FilterPage'))
 const AnalyticsDashboard = lazy(() => import('./pages/analytics/AnalyticsDashboard'))
 const GrammarPage = lazy(() => import('./pages/grammar/GrammarPage'))
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'))
-const RecommendPage = lazy(() => import('./pages/recommend/RecommendPage'))
-const WeakTopics = lazy(() => import('./pages/vocabulary/WeakTopics'))
 const SpeakingPage = lazy(() => import('./pages/speaking/SpeakingPage'))
 const WritingPage = lazy(() => import('./pages/writing/WritingPage'))
 const NotesPage = lazy(() => import('./pages/notes/NotesPage'))
@@ -53,10 +51,6 @@ function App() {
           element={isAuthenticated ? <HomePage /> : <Navigate to="/auth" replace />}
         />
         <Route
-          path="/test-microphone"
-          element={<HomePage />}
-        />
-        <Route
           path="/vocabulary"
           element={isAuthenticated ? <VocabularyPage /> : <Navigate to="/auth" replace />}
         />
@@ -87,14 +81,6 @@ function App() {
         <Route
           path="/analytics"
           element={isAuthenticated ? <AnalyticsDashboard /> : <Navigate to="/auth" replace />}
-        />
-        <Route
-          path="/recommend"
-          element={isAuthenticated ? <RecommendPage /> : <Navigate to="/auth" replace />}
-        />
-        <Route
-          path="/weak-topics"
-          element={isAuthenticated ? <WeakTopics /> : <Navigate to="/auth" replace />}
         />
         <Route
           path="/speaking"

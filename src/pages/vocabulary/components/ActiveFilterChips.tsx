@@ -23,11 +23,10 @@ export default function ActiveFilterChips({
     return null
   }
 
-  const chipClass =
-    'inline-flex items-center gap-1.5 rounded-full border border-[var(--voc-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--voc-text)]'
+  const chipClass = 'chip chip--sm'
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       {filters.bandIds.map((id) => (
         <button
           key={`band-${id}`}
@@ -64,7 +63,7 @@ export default function ActiveFilterChips({
       <button
         type="button"
         onClick={() => onChange({ ...filters, bandIds: [], topicIds: [], partsOfSpeech: [] })}
-        className="text-xs font-semibold text-[var(--voc-accent)] underline underline-offset-2"
+        className="ml-1 text-[11.5px] font-medium text-[var(--voc-ink-3)] underline underline-offset-2 hover:text-[var(--voc-ink)]"
       >
         Xoá tất cả
       </button>

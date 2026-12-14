@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Edit3, GraduationCap, Plus, Save, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Edit3, Plus, Save, Trash2, X } from 'lucide-react'
 import MainLayout from '../../layouts/MainLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { vocabApi } from '../../api/vocabApi'
@@ -12,28 +12,7 @@ const emptyBandForm = (): BandRequest => ({
   sortOrder: 0,
 })
 
-const BANDS_PAGE_SIZE = 6
-
-function SectionHeader() {
-  return (
-    <div className="mb-5 flex items-center justify-between gap-4">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-          Band
-        </p>
-        <h2
-          className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Quản lý các band IELTS
-        </h2>
-      </div>
-      <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
-        <GraduationCap size={18} />
-      </div>
-    </div>
-  )
-}
+const BANDS_PAGE_SIZE = 10
 
 export default function BandsPage() {
   const navigate = useNavigate()
@@ -42,18 +21,17 @@ export default function BandsPage() {
   const [bandForm, setBandForm] = useState<BandRequest>(emptyBandForm())
   const [editingBandId, setEditingBandId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
+  const [formOpen, setFormOpen] = useState(false)
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate('/auth', { replace: true })
     } else if (user && !isAdmin) {
-      // Wait for the profile fetch to actually resolve before deciding -
-      // isAdmin defaults to false until `user` loads, so redirecting on that
-      // alone would briefly bounce a real admin away on every page refresh.
       navigate('/vocabulary', { replace: true })
     }
   }, [isAuthenticated, isAdmin, user, navigate])
@@ -68,7 +46,7 @@ export default function BandsPage() {
       setTotalPages(Math.max(response.totalPages, 1))
       setTotalItems(response.totalItems)
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load bands.'
+      const message = err instanceof Error ? err.message : 'Không tải được danh sách band.'
       setError(message)
     } finally {
       setIsLoading(false)
@@ -81,12 +59,20 @@ export default function BandsPage() {
     })()
   }, [loadBands])
 
+  const resetForm = () => {
+    setEditingBandId(null)
+    setBandForm(emptyBandForm())
+    setFormOpen(false)
+  }
+
   const submitBand = async () => {
     if (!bandForm.name.trim()) {
       setError('Cần có tên band.')
       return
     }
 
+    setIsSaving(true)
+    setError(null)
     try {
       if (editingBandId) {
         await vocabApi.updateBand(editingBandId, bandForm)
@@ -94,223 +80,214 @@ export default function BandsPage() {
         await vocabApi.createBand(bandForm)
       }
 
-      setEditingBandId(null)
-      setBandForm(emptyBandForm())
+      resetForm()
       await loadBands()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save band.'
+      const message = err instanceof Error ? err.message : 'Không lưu được band.'
       setError(message)
+    } finally {
+      setIsSaving(false)
     }
   }
 
   const handleDeleteBand = async (id: number) => {
+    if (!window.confirm('Xoá band này? Từ trong band sẽ không bị xoá.')) return
     try {
       await vocabApi.deleteBand(id)
       await loadBands()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete band.'
+      const message = err instanceof Error ? err.message : 'Không xoá được band.'
       setError(message)
     }
   }
 
-  const hero = (
-    <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="rounded-[30px] bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_45%,var(--voc-accent-bright)_100%)] p-6 text-white shadow-[0_28px_54px_rgba(134,16,39,0.24)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/74">
-          Tổ chức từ vựng
-        </p>
-        <h2
-          className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Trang riêng để quản lý band.
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-white/82">Nhóm từ theo mức độ khó, ví dụ band 4-5, 7-8.</p>
-      </div>
-
-      <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Tổng số band</p>
-        <p
-          className="mt-3 text-4xl font-black text-[var(--voc-text)]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          {totalItems}
-        </p>
-      </div>
-    </div>
-  )
-
   return (
     <MainLayout
-      eyebrow="Band"
-      title="Quản lý band"
-      description="Sắp xếp từ theo cấp độ khó."
-      hero={hero}
+      eyebrow="Quản trị"
+      title="Band"
+      description="Band là cấp độ khó của từ. Mỗi từ thuộc một band, dùng để lọc phiên ôn và sổ từ."
       actionSlot={
         <button
           type="button"
           onClick={() => {
             setEditingBandId(null)
             setBandForm(emptyBandForm())
+            setFormOpen(true)
           }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
+          className="btn btn--primary"
         >
-          <Plus size={15} />
-          Tạo band mới
+          <Plus />
+          Thêm band
         </button>
       }
     >
       {error && (
-        <div className="mb-6 rounded-3xl border border-[var(--voc-border)] bg-[var(--voc-accent-soft)] px-5 py-4 text-sm text-[var(--voc-accent)]">
-          {error}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-3 text-[13px] text-[var(--voc-bad)]">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError(null)} className="btn btn--ghost btn--sm">
+            <X />
+          </button>
         </div>
       )}
 
-      <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <SectionHeader />
-
-          <div className="space-y-3">
-            <input
-              value={bandForm.name}
-              onChange={(event) => setBandForm((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Tên band"
-              className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-            />
-            <input
-              value={bandForm.description}
-              onChange={(event) => setBandForm((current) => ({ ...current, description: event.target.value }))}
-              placeholder="Mô tả band"
-              className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-            />
-            <input
-              value={bandForm.sortOrder}
-              type="number"
-              onChange={(event) => setBandForm((current) => ({ ...current, sortOrder: Number(event.target.value) }))}
-              placeholder="Thứ tự sắp xếp"
-              className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-            />
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  void submitBand()
-                }}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
-              >
-                <Save size={15} />
-                {editingBandId ? 'Cập nhật band' : 'Tạo band'}
+      {formOpen && (
+        <section className="panel mt-6">
+          <div className="panel__head">
+            <span className="panel__title">{editingBandId ? 'Sửa band' : 'Band mới'}</span>
+            <button type="button" onClick={resetForm} className="btn btn--ghost btn--icon btn--sm" aria-label="Đóng">
+              <X />
+            </button>
+          </div>
+          <div className="panel__body">
+            <div className="grid gap-4 sm:grid-cols-[1.4fr_2fr_0.6fr]">
+              <label className="field">
+                <span className="field__label">Tên band</span>
+                <input
+                  value={bandForm.name}
+                  onChange={(event) => setBandForm((current) => ({ ...current, name: event.target.value }))}
+                  placeholder="Ví dụ: IELTS 6.5–7.0"
+                  className="input"
+                />
+              </label>
+              <label className="field">
+                <span className="field__label">Mô tả</span>
+                <input
+                  value={bandForm.description}
+                  onChange={(event) => setBandForm((current) => ({ ...current, description: event.target.value }))}
+                  placeholder="Ghi chú ngắn về band này"
+                  className="input"
+                />
+              </label>
+              <label className="field">
+                <span className="field__label">Thứ tự</span>
+                <input
+                  value={bandForm.sortOrder}
+                  type="number"
+                  onChange={(event) => setBandForm((current) => ({ ...current, sortOrder: Number(event.target.value) }))}
+                  className="input"
+                />
+              </label>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" disabled={isSaving} onClick={() => void submitBand()} className="btn btn--primary">
+                <Save />
+                {isSaving ? 'Đang lưu…' : editingBandId ? 'Lưu thay đổi' : 'Tạo band'}
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingBandId(null)
-                  setBandForm(emptyBandForm())
-                }}
-                className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
-              >
-                Đặt lại form
+              <button type="button" onClick={resetForm} className="btn">
+                Huỷ
               </button>
             </div>
           </div>
+        </section>
+      )}
+
+      <section className="page-section">
+        <div className="section-head">
+          <h2 className="section-head__title">Danh sách band</h2>
+          <span className="section-head__meta">{totalItems} band</span>
         </div>
 
-        <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Danh sách hiện tại
-              </p>
-              <h2
-                className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
+        <div className="panel mt-4">
+          {isLoading ? (
+            <div className="empty">
+              <p className="empty__title">Đang tải…</p>
+            </div>
+          ) : bands.length === 0 ? (
+            <div className="empty">
+              <p className="empty__title">Chưa có band nào</p>
+              <p className="empty__text">Tạo band đầu tiên để bắt đầu phân loại từ vựng.</p>
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
+                className="btn btn--sm mt-2"
               >
-                Các nhóm band hiện có
-              </h2>
+                <Plus />
+                Thêm band
+              </button>
             </div>
-            <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
-              <GraduationCap size={18} />
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th className="w-12">#</th>
+                    <th>Tên band</th>
+                    <th>Mô tả</th>
+                    <th className="w-24">Số từ</th>
+                    <th className="w-24" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {bands.map((band) => (
+                    <tr key={band.id}>
+                      <td className="font-mono text-[11px] text-[var(--voc-ink-3)]">{band.sortOrder}</td>
+                      <td>
+                        <span className="flex items-center gap-2">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--voc-accent)]" />
+                          <span className="font-medium text-[var(--voc-ink)]">{band.name}</span>
+                        </span>
+                      </td>
+                      <td className="text-[var(--voc-ink-2)]">{band.description || '—'}</td>
+                      <td className="font-mono text-[12px] text-[var(--voc-ink-2)]">{band.vocabularyCount}</td>
+                      <td>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingBandId(band.id)
+                              setBandForm({
+                                name: band.name,
+                                description: band.description,
+                                sortOrder: band.sortOrder,
+                              })
+                              setFormOpen(true)
+                              window.scrollTo({ top: 0, behavior: 'smooth' })
+                            }}
+                            aria-label="Sửa"
+                            className="btn btn--ghost btn--icon btn--sm"
+                          >
+                            <Edit3 />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteBand(band.id)}
+                            aria-label="Xoá"
+                            className="btn btn--ghost btn--icon btn--sm text-[var(--voc-bad)]"
+                          >
+                            <Trash2 />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
+          )}
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {isLoading ? (
-              <div className="col-span-full rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Đang tải danh sách band...
-              </div>
-            ) : bands.length === 0 ? (
-              <div className="col-span-full rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Hiện chưa có band nào.
-              </div>
-            ) : (
-              bands.map((band) => (
-                <div key={band.id} className="flex items-center gap-3 rounded-[18px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
-                      <p className="truncate font-semibold text-[var(--voc-text)]">{band.name}</p>
-                      <span className="shrink-0 text-xs text-[var(--voc-accent)]">{band.vocabularyCount} từ</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-[var(--voc-text-soft)]">
-                      {band.description || 'Chưa có mô tả'}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingBandId(band.id)
-                        setBandForm({
-                          name: band.name,
-                          description: band.description,
-                          sortOrder: band.sortOrder,
-                        })
-                      }}
-                      aria-label="Sửa"
-                      className="rounded-xl p-2 text-[var(--voc-text)] hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
-                    >
-                      <Edit3 size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleDeleteBand(band.id)
-                      }}
-                      aria-label="Xoá"
-                      className="rounded-xl p-2 text-[var(--voc-text)] hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {!isLoading && bands.length > 0 && (
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <p className="text-xs text-[var(--voc-text-soft)]">
+          {!isLoading && bands.length > 0 && totalPages > 1 && (
+            <div className="panel__foot flex items-center justify-between gap-3">
+              <span className="mono-label">
                 Trang {page} / {totalPages}
-              </p>
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((current) => Math.max(current - 1, 1))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="btn btn--sm"
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft />
                   Trước
                 </button>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="btn btn--sm"
                 >
                   Tiếp
-                  <ChevronRight size={14} />
+                  <ChevronRight />
                 </button>
               </div>
             </div>

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   BookOpen,
-  ChevronLeft,
   Clock,
   Edit3,
   FileText,
@@ -120,10 +119,6 @@ const TENSE_THEORY: Record<string, {
   },
 }
 
-function formatFormula(f: string) {
-  return f.split('\n').map((line, i) => <p key={i} className="text-sm leading-7">{line}</p>)
-}
-
 function classifyCatalogError(error: unknown): CatalogErrorKind {
   const axiosError = error as { response?: { status: number }; request?: unknown }
   if (!axiosError.response) {
@@ -159,17 +154,18 @@ const CATALOG_ERROR_COPY: Record<CatalogErrorKind, { title: string; description:
 
 function CatalogSkeleton() {
   return (
-    <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-      <div className="h-3 w-40 animate-pulse rounded-full bg-[var(--voc-panel-muted)]" />
-      <div className="mt-6 grid gap-6 md:grid-cols-3">
-        {[0, 1, 2].map((col) => (
-          <div key={col} className="space-y-3">
-            <div className="h-3 w-24 animate-pulse rounded-full bg-[var(--voc-panel-muted)]" />
-            {[0, 1, 2, 3].map((row) => (
-              <div key={row} className="h-16 animate-pulse rounded-[20px] bg-[var(--voc-panel-muted)]" />
-            ))}
-          </div>
-        ))}
+    <div className="panel mt-6">
+      <div className="grid lg:grid-cols-[280px_1fr]">
+        <div className="space-y-2 border-b border-[var(--voc-line)] p-4 lg:border-b-0 lg:border-r">
+          {[0, 1, 2, 3, 4, 5].map((row) => (
+            <div key={row} className="h-9 animate-pulse bg-[var(--voc-paper-2)]" />
+          ))}
+        </div>
+        <div className="space-y-3 p-5">
+          <div className="h-3 w-32 animate-pulse bg-[var(--voc-paper-2)]" />
+          <div className="h-24 animate-pulse bg-[var(--voc-paper-2)]" />
+          <div className="h-3 w-48 animate-pulse bg-[var(--voc-paper-2)]" />
+        </div>
       </div>
     </div>
   )
@@ -179,30 +175,19 @@ function CatalogErrorState({ kind, onRetry, onLogin }: { kind: CatalogErrorKind;
   const copy = CATALOG_ERROR_COPY[kind]
   const Icon = kind === 'network' ? WifiOff : AlertTriangle
   return (
-    <div className="flex flex-col items-center gap-4 rounded-[28px] border border-amber-200 bg-amber-50/60 p-10 text-center shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-        <Icon size={26} />
-      </span>
-      <div>
-        <p className="text-base font-bold text-amber-900">{copy.title}</p>
-        <p className="mt-1 text-sm text-amber-800">{copy.description}</p>
-      </div>
-      <div className="flex gap-3">
+    <div className="panel mt-6">
+      <div className="empty">
+        <Icon size={22} className="text-[var(--voc-warn)]" />
+        <p className="empty__title">{copy.title}</p>
+        <p className="empty__text">{copy.description}</p>
         {kind === 'auth' ? (
-          <button
-            type="button"
-            onClick={onLogin}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
-          >
+          <button type="button" onClick={onLogin} className="btn btn--primary mt-2">
             Đăng nhập lại
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5"
-          >
-            <RefreshCw size={15} /> Thử lại
+          <button type="button" onClick={onRetry} className="btn mt-2">
+            <RefreshCw />
+            Thử lại
           </button>
         )}
       </div>
@@ -248,9 +233,6 @@ export default function GrammarPage() {
     })()
   }, [loadCatalog])
 
-  const activeTenseInfo = useMemo(() => tenses.find((t) => t.id === selectedTense), [tenses, selectedTense])
-  const theory = selectedTense ? TENSE_THEORY[selectedTense] : null
-
   const theoryTenseList = useMemo(() => {
     const groupMap = new Map(groups.map((g) => [g.id, g]))
     return ['basic', 'past', 'future'].map((gid) => ({
@@ -259,48 +241,39 @@ export default function GrammarPage() {
     }))
   }, [groups, tenses])
 
+  // A tense is always open: the first one until the learner picks another, so
+  // the page never opens on an empty "choose a tense" placeholder.
+  const activeTenseId = selectedTense ?? tenses[0]?.id ?? null
+  const activeTenseInfo = useMemo(() => tenses.find((t) => t.id === activeTenseId), [tenses, activeTenseId])
+  const theory = activeTenseId ? TENSE_THEORY[activeTenseId] : null
+
   return (
     <MainLayout
       eyebrow="Ngữ pháp"
-      title={activeTab === 'theory' ? 'Lý thuyết thì tiếng Anh' : 'Ôn tập ngữ pháp với AI'}
+      title={activeTab === 'theory' ? 'Lý thuyết thì' : 'Ôn tập ngữ pháp'}
       description={
         activeTab === 'theory'
-          ? 'Tổng hợp công thức, cách dùng và lưu ý cho từng thì'
+          ? 'Công thức, cách dùng và lưu ý cho từng thì — chọn một thì ở cột trái để xem chi tiết.'
           : practiceMode === 'practice'
-            ? 'Luyện tập với câu hỏi do AI tạo riêng cho bạn'
-            : 'Làm bài kiểm tra tổng hợp từ tất cả các thì'
+            ? 'Câu hỏi do AI tạo riêng theo các thì bạn đã học.'
+            : 'Bài kiểm tra tổng hợp từ tất cả các thì.'
       }
       actionSlot={
         <button
           type="button"
           onClick={() => setActiveTab(activeTab === 'theory' ? 'practice' : 'theory')}
-          className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-3 text-sm font-semibold text-[var(--voc-text)] shadow-[0_10px_24px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
+          className={activeTab === 'theory' ? 'btn btn--primary' : 'btn'}
         >
-          {activeTab === 'theory' ? <Edit3 size={15} /> : <BookOpen size={15} />}
-          {activeTab === 'theory' ? 'Luyện tập' : 'Lý thuyết'}
+          {activeTab === 'theory' ? <Edit3 /> : <BookOpen />}
+          {activeTab === 'theory' ? 'Luyện tập' : 'Xem lý thuyết'}
         </button>
       }
     >
-      {/* Tab navigation */}
-      <div className="flex gap-2 rounded-[20px] bg-[var(--voc-panel-muted)] p-1.5">
-        <button type="button" onClick={() => setActiveTab('theory')}
-          className={`flex-1 rounded-2xl px-5 py-3 text-sm font-bold transition-all ${
-            activeTab === 'theory'
-              ? 'bg-white text-[var(--voc-accent)] shadow-md'
-              : 'text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]'
-          }`}
-        >
-          <BookOpen size={16} className="inline-block align-text-bottom mr-1.5" />
+      <div className="tabs mt-6">
+        <button type="button" onClick={() => setActiveTab('theory')} className={`tab${activeTab === 'theory' ? ' is-active' : ''}`}>
           Lý thuyết
         </button>
-        <button type="button" onClick={() => setActiveTab('practice')}
-          className={`flex-1 rounded-2xl px-5 py-3 text-sm font-bold transition-all ${
-            activeTab === 'practice'
-              ? 'bg-white text-[var(--voc-accent)] shadow-md'
-              : 'text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]'
-          }`}
-        >
-          <Edit3 size={16} className="inline-block align-text-bottom mr-1.5" />
+        <button type="button" onClick={() => setActiveTab('practice')} className={`tab${activeTab === 'practice' ? ' is-active' : ''}`}>
           Ôn tập
         </button>
       </div>
@@ -317,132 +290,145 @@ export default function GrammarPage() {
         />
       )}
       {catalogState === 'empty' && (
-        <div className="flex flex-col items-center gap-3 rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-10 text-center shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-          <FileText size={28} className="text-[var(--voc-text-soft)]" />
-          <p className="text-sm font-semibold text-[var(--voc-text)]">Chưa có dữ liệu thì nào</p>
-          <p className="text-sm text-[var(--voc-text-soft)]">Vui lòng thử lại sau.</p>
-          <button
-            type="button"
-            onClick={() => void loadCatalog()}
-            className="mt-2 inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)]"
-          >
-            <RefreshCw size={15} /> Tải lại
-          </button>
+        <div className="panel mt-6">
+          <div className="empty">
+            <FileText size={22} />
+            <p className="empty__title">Chưa có dữ liệu thì nào</p>
+            <p className="empty__text">Vui lòng thử lại sau.</p>
+            <button type="button" onClick={() => void loadCatalog()} className="btn mt-2">
+              <RefreshCw />
+              Tải lại
+            </button>
+          </div>
         </div>
       )}
 
       {catalogState === 'ready' && (
         <>
-          {/* Theory tab */}
           {activeTab === 'theory' && (
-            <section className="space-y-6">
-              {!selectedTense && (
-                <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                    Chọn thì để xem lý thuyết
-                  </p>
-                  <div className="mt-6 grid gap-6 md:grid-cols-3">
-                    {theoryTenseList.map(({ group, items }) =>
-                      group ? (
-                        <div key={group.id}>
-                          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">{group.label}</p>
-                          <div className="space-y-2">
-                            {items.map((t) => (
-                              <button key={t.id} type="button" onClick={() => setSelectedTense(t.id)}
-                                className="w-full rounded-[20px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--voc-accent)]/30 hover:shadow-lg"
-                              >
-                                <p className="text-sm font-bold text-[var(--voc-text)]">{t.name}</p>
-                                <p className="mt-1 text-sm text-[var(--voc-text-soft)]">{t.desc}</p>
-                              </button>
-                            ))}
-                          </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-[264px_minmax(0,1fr)]">
+              <nav className="panel self-start lg:sticky lg:top-[78px]">
+                {theoryTenseList.map(({ group, items }) =>
+                  group ? (
+                    <div key={group.id} className="border-b border-[var(--voc-line)] last:border-b-0">
+                      <p className="mono-label px-4 pb-2 pt-3.5">{group.label}</p>
+                      <div className="pb-2">
+                        {items.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setSelectedTense(t.id)}
+                            className={`flex w-full items-baseline justify-between gap-3 px-4 py-2 text-left text-[13px] transition-colors ${
+                              t.id === activeTenseId
+                                ? 'bg-[var(--voc-ink)] font-medium text-[var(--voc-paper)]'
+                                : 'text-[var(--voc-ink-2)] hover:bg-[var(--voc-paper-2)] hover:text-[var(--voc-ink)]'
+                            }`}
+                          >
+                            <span className="min-w-0 truncate">{t.name}</span>
+                            {t.id === activeTenseId && <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--voc-accent)]" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null,
+                )}
+              </nav>
+
+              <div className="min-w-0 space-y-4">
+                {activeTenseInfo && (
+                  <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--voc-line-strong)] pb-3">
+                    <div>
+                      <p className="mono-label">{theoryTenseList.find((g) => g.items.some((t) => t.id === activeTenseId))?.group?.label ?? 'Thì'}</p>
+                      <h2 className="mt-1 font-display text-[24px] font-semibold tracking-[-0.035em] text-[var(--voc-ink)]">
+                        {activeTenseInfo.name}
+                      </h2>
+                      <p className="mt-1 text-[13px] leading-6 text-[var(--voc-ink-2)]">{activeTenseInfo.desc}</p>
+                    </div>
+                  </div>
+                )}
+
+                {theory ? (
+                  <>
+                    <div className="panel">
+                      <div className="panel__head">
+                        <span className="panel__title">Công thức</span>
+                        <span className="mono-label">S + V</span>
+                      </div>
+                      <pre className="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-7 text-[var(--voc-ink)]">
+                        {theory.formula}
+                      </pre>
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="panel">
+                        <div className="panel__head">
+                          <span className="panel__title">Cách dùng</span>
                         </div>
-                      ) : null
-                    )}
-                  </div>
-                </div>
-              )}
+                        <p className="px-4 py-4 text-[13.5px] leading-7 text-[var(--voc-ink-2)]">{theory.usage}</p>
+                      </div>
 
-              {selectedTense && theory && (
-                <>
-                  <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => setSelectedTense(null)}
-                      className="inline-flex items-center gap-1 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-2 text-sm font-semibold text-[var(--voc-text)] transition-all hover:-translate-y-0.5"
+                      <div className="panel">
+                        <div className="panel__head">
+                          <span className="panel__title">Dấu hiệu nhận biết</span>
+                          <Clock size={14} className="text-[var(--voc-ink-3)]" />
+                        </div>
+                        <p className="px-4 py-4 font-mono text-[12.5px] leading-7 text-[var(--voc-ink-2)]">
+                          {theory.signals}
+                        </p>
+                      </div>
+
+                      <div className="border-l-2 border-[var(--voc-good)] bg-[var(--voc-good-soft)] px-4 py-3.5">
+                        <p className="mono-label text-[var(--voc-good)]">Lưu ý cho người mới học</p>
+                        <p className="mt-1.5 text-[13px] leading-6 text-[var(--voc-ink-2)]">{theory.beginnerNote}</p>
+                      </div>
+
+                      <div className="border-l-2 border-[var(--voc-accent)] bg-[var(--voc-accent-soft)] px-4 py-3.5">
+                        <p className="mono-label text-[var(--voc-accent)]">Lưu ý cho IELTS</p>
+                        <p className="mt-1.5 text-[13px] leading-6 text-[var(--voc-ink-2)]">{theory.ieltsNote}</p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('practice')}
+                      className="btn btn--primary"
                     >
-                      <ChevronLeft size={14} /> Danh sách thì
+                      <Edit3 />
+                      Luyện thì này
                     </button>
-                    <p className="text-lg font-bold text-[var(--voc-text)]">{activeTenseInfo?.name}</p>
-                  </div>
-
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-                      <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-                        <FileText size={16} />
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.24em]">Công thức</p>
-                      </div>
-                      <div className="mt-4 rounded-[20px] bg-[var(--voc-panel-muted)] p-4 font-mono text-sm">
-                        {formatFormula(theory.formula)}
-                      </div>
-                    </div>
-
-                    <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-                      <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-                        <BookOpen size={16} />
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.24em]">Cách dùng</p>
-                      </div>
-                      <p className="mt-4 text-sm leading-7 text-[var(--voc-text)]">{theory.usage}</p>
-                      <div className="mt-4 flex items-center gap-2 text-[var(--voc-accent)]">
-                        <Clock size={16} />
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.24em]">Dấu hiệu nhận biết</p>
-                      </div>
-                      <p className="mt-2 text-sm leading-7 text-[var(--voc-text)]">{theory.signals}</p>
-                    </div>
-
-                    <div className="rounded-[28px] border border-green-200 bg-green-50/60 p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-green-700">
-                        🌱 Lưu ý cho người mới học
-                      </p>
-                      <p className="mt-4 text-sm leading-7 text-green-800">{theory.beginnerNote}</p>
-                    </div>
-
-                    <div className="rounded-[28px] border border-blue-200 bg-blue-50/60 p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-blue-700">
-                        🎯 Lưu ý cho IELTS
-                      </p>
-                      <p className="mt-4 text-sm leading-7 text-blue-800">{theory.ieltsNote}</p>
+                  </>
+                ) : (
+                  <div className="panel">
+                    <div className="empty">
+                      <p className="empty__title">Chưa có ghi chú lý thuyết</p>
+                      <p className="empty__text">Thì này chưa có nội dung tóm tắt. Bạn vẫn có thể luyện tập.</p>
                     </div>
                   </div>
-                </>
-              )}
-            </section>
+                )}
+              </div>
+            </div>
           )}
 
-          {/* Practice tab */}
           {activeTab === 'practice' && (
-            <section className="space-y-4">
-              <div className="flex flex-wrap gap-3 rounded-[20px] bg-[var(--voc-panel-muted)] p-2">
+            <section className="mt-4 space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setPracticeMode('practice')}
-                  className={`rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
-                    practiceMode === 'practice'
-                      ? 'bg-white text-[var(--voc-accent)] shadow-md'
-                      : 'text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]'
-                  }`}
+                  className={`chip${practiceMode === 'practice' ? ' is-active' : ''}`}
                 >
                   Ôn tập
                 </button>
                 <button
                   type="button"
                   onClick={() => setPracticeMode('test')}
-                  className={`rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
-                    practiceMode === 'test'
-                      ? 'bg-white text-[var(--voc-accent)] shadow-md'
-                      : 'text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]'
-                  }`}
+                  className={`chip${practiceMode === 'test' ? ' is-active' : ''}`}
                 >
                   Làm bài kiểm tra
                 </button>
+                <span className="ml-auto mono-label">
+                  {practiceMode === 'practice' ? 'Câu hỏi theo từng thì' : 'Tổng hợp nhiều thì'}
+                </span>
               </div>
               <GrammarReviewPractice tenses={tenses} groups={groups} mode={practiceMode} />
             </section>

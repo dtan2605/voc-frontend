@@ -13,11 +13,12 @@ const STORAGE_KEY = 'voc-theme'
 export function ThemeProvider({ children }: PropsWithChildren) {
   const [theme, setThemeState] = useState<VocTheme>(() => {
     if (typeof window === 'undefined') {
-      return 'classic'
+      return 'light'
     }
 
     const storedTheme = window.localStorage.getItem(STORAGE_KEY)
-    return storedTheme === 'editorial' || storedTheme === 'dark' ? storedTheme : 'classic'
+    // 'editorial' and 'classic' were the old three-theme model; both map to light.
+    return storedTheme === 'dark' ? 'dark' : 'light'
   })
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }, [])
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === 'classic' ? 'editorial' : theme === 'editorial' ? 'dark' : 'classic')
+    setTheme(theme === 'light' ? 'dark' : 'light')
   }, [theme, setTheme])
 
   const value = useMemo(

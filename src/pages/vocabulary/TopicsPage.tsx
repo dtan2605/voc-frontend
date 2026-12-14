@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Edit3, Layers3, Plus, Save, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Edit3, Plus, Save, Trash2, X } from 'lucide-react'
 import MainLayout from '../../layouts/MainLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { vocabApi } from '../../api/vocabApi'
@@ -9,31 +9,10 @@ import type { Topic, TopicRequest } from '../../types/vocabulary'
 const emptyTopicForm = (): TopicRequest => ({
   name: '',
   description: '',
-  colorHex: '#C51E3A',
+  colorHex: '#e23d16',
 })
 
-const TOPICS_PAGE_SIZE = 6
-
-function SectionHeader() {
-  return (
-    <div className="mb-5 flex items-center justify-between gap-4">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-          Chủ đề
-        </p>
-        <h2
-          className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Quản lý các chủ đề học
-        </h2>
-      </div>
-      <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
-        <Layers3 size={18} />
-      </div>
-    </div>
-  )
-}
+const TOPICS_PAGE_SIZE = 12
 
 export default function TopicsPage() {
   const navigate = useNavigate()
@@ -42,10 +21,12 @@ export default function TopicsPage() {
   const [topicForm, setTopicForm] = useState<TopicRequest>(emptyTopicForm())
   const [editingTopicId, setEditingTopicId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
+  const [formOpen, setFormOpen] = useState(false)
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -65,7 +46,7 @@ export default function TopicsPage() {
       setTotalPages(Math.max(response.totalPages, 1))
       setTotalItems(response.totalItems)
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load topics.'
+      const message = err instanceof Error ? err.message : 'Không tải được danh sách chủ đề.'
       setError(message)
     } finally {
       setIsLoading(false)
@@ -78,12 +59,20 @@ export default function TopicsPage() {
     })()
   }, [loadTopics])
 
+  const resetForm = () => {
+    setEditingTopicId(null)
+    setTopicForm(emptyTopicForm())
+    setFormOpen(false)
+  }
+
   const submitTopic = async () => {
     if (!topicForm.name.trim()) {
       setError('Cần có tên chủ đề.')
       return
     }
 
+    setIsSaving(true)
+    setError(null)
     try {
       if (editingTopicId) {
         await vocabApi.updateTopic(editingTopicId, topicForm)
@@ -91,229 +80,217 @@ export default function TopicsPage() {
         await vocabApi.createTopic(topicForm)
       }
 
-      setEditingTopicId(null)
-      setTopicForm(emptyTopicForm())
+      resetForm()
       await loadTopics()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save topic.'
+      const message = err instanceof Error ? err.message : 'Không lưu được chủ đề.'
       setError(message)
+    } finally {
+      setIsSaving(false)
     }
   }
 
   const handleDeleteTopic = async (id: number) => {
+    if (!window.confirm('Xoá chủ đề này? Từ trong chủ đề sẽ không bị xoá.')) return
     try {
       await vocabApi.deleteTopic(id)
       await loadTopics()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to delete topic.'
+      const message = err instanceof Error ? err.message : 'Không xoá được chủ đề.'
       setError(message)
     }
   }
 
-  const hero = (
-    <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="rounded-[30px] bg-[linear-gradient(135deg,var(--voc-accent-strong)_0%,var(--voc-accent)_45%,var(--voc-accent-bright)_100%)] p-6 text-white shadow-[0_28px_54px_rgba(134,16,39,0.24)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/74">
-          Tổ chức chủ đề
-        </p>
-        <h2
-          className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          Trang riêng để quản lý chủ đề.
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-white/82">Gom các từ liên quan theo chủ đề.</p>
-      </div>
-
-      <div className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--voc-text-soft)]">Tổng số chủ đề</p>
-        <p
-          className="mt-3 text-4xl font-black text-[var(--voc-text)]"
-          style={{ fontFamily: "'Montserrat', sans-serif" }}
-        >
-          {totalItems}
-        </p>
-      </div>
-    </div>
-  )
-
   return (
     <MainLayout
-      eyebrow="Chủ đề"
-      title="Quản lý chủ đề"
-      description="Tạo và sắp xếp chủ đề của bạn."
-      hero={hero}
+      eyebrow="Quản trị"
+      title="Chủ đề"
+      description="Chủ đề gom các từ cùng lĩnh vực lại với nhau. Dùng để lọc phiên ôn và sổ từ."
       actionSlot={
         <button
           type="button"
           onClick={() => {
             setEditingTopicId(null)
             setTopicForm(emptyTopicForm())
+            setFormOpen(true)
           }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
+          className="btn btn--primary"
         >
-          <Plus size={15} />
-          Tạo chủ đề mới
+          <Plus />
+          Thêm chủ đề
         </button>
       }
     >
       {error && (
-        <div className="mb-6 rounded-3xl border border-[var(--voc-border)] bg-[var(--voc-accent-soft)] px-5 py-4 text-sm text-[var(--voc-accent)]">
-          {error}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-3 text-[13px] text-[var(--voc-bad)]">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError(null)} className="btn btn--ghost btn--sm">
+            <X />
+          </button>
         </div>
       )}
 
-      <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <SectionHeader />
-
-          <div className="space-y-3">
-            <input
-              value={topicForm.name}
-              onChange={(event) => setTopicForm((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Tên chủ đề"
-              className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-            />
-            <input
-              value={topicForm.description}
-              onChange={(event) => setTopicForm((current) => ({ ...current, description: event.target.value }))}
-              placeholder="Mô tả chủ đề"
-              className="w-full rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-            />
-            <div className="flex items-center gap-3">
-              <input
-                value={topicForm.colorHex}
-                onChange={(event) => setTopicForm((current) => ({ ...current, colorHex: event.target.value }))}
-                placeholder="#C51E3A"
-                className="flex-1 rounded-2xl border border-[var(--voc-border)] bg-white px-4 py-3.5 text-sm outline-none transition-all focus:border-[var(--voc-accent)] focus:ring-4 focus:ring-[var(--voc-accent)]/10"
-              />
-              <div
-                className="h-11 w-11 rounded-2xl border border-[var(--voc-border)]"
-                style={{ backgroundColor: topicForm.colorHex || '#C51E3A' }}
-              />
+      {formOpen && (
+        <section className="panel mt-6">
+          <div className="panel__head">
+            <span className="panel__title">{editingTopicId ? 'Sửa chủ đề' : 'Chủ đề mới'}</span>
+            <button type="button" onClick={resetForm} className="btn btn--ghost btn--icon btn--sm" aria-label="Đóng">
+              <X />
+            </button>
+          </div>
+          <div className="panel__body">
+            <div className="grid gap-4 sm:grid-cols-[1.2fr_2fr_0.8fr]">
+              <label className="field">
+                <span className="field__label">Tên chủ đề</span>
+                <input
+                  value={topicForm.name}
+                  onChange={(event) => setTopicForm((current) => ({ ...current, name: event.target.value }))}
+                  placeholder="Ví dụ: Environment"
+                  className="input"
+                />
+              </label>
+              <label className="field">
+                <span className="field__label">Mô tả</span>
+                <input
+                  value={topicForm.description}
+                  onChange={(event) => setTopicForm((current) => ({ ...current, description: event.target.value }))}
+                  placeholder="Ghi chú ngắn về chủ đề"
+                  className="input"
+                />
+              </label>
+              <label className="field">
+                <span className="field__label">Màu</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={topicForm.colorHex}
+                    onChange={(event) => setTopicForm((current) => ({ ...current, colorHex: event.target.value }))}
+                    placeholder="#e23d16"
+                    className="input font-mono text-[12px]"
+                  />
+                  <span
+                    className="h-9 w-9 shrink-0 rounded border border-[var(--voc-line-strong)]"
+                    style={{ backgroundColor: topicForm.colorHex || '#e23d16' }}
+                  />
+                </div>
+              </label>
             </div>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  void submitTopic()
-                }}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)]"
-              >
-                <Save size={15} />
-                {editingTopicId ? 'Cập nhật chủ đề' : 'Tạo chủ đề'}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" disabled={isSaving} onClick={() => void submitTopic()} className="btn btn--primary">
+                <Save />
+                {isSaving ? 'Đang lưu…' : editingTopicId ? 'Lưu thay đổi' : 'Tạo chủ đề'}
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingTopicId(null)
-                  setTopicForm(emptyTopicForm())
-                }}
-                className="rounded-2xl border border-[var(--voc-border)] bg-white px-5 py-3.5 text-sm font-semibold text-[var(--voc-text)]"
-              >
-                Đặt lại form
+              <button type="button" onClick={resetForm} className="btn">
+                Huỷ
               </button>
             </div>
           </div>
+        </section>
+      )}
+
+      <section className="page-section">
+        <div className="section-head">
+          <h2 className="section-head__title">Danh sách chủ đề</h2>
+          <span className="section-head__meta">{totalItems} chủ đề</span>
         </div>
 
-        <div className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Danh sách hiện tại
-              </p>
-              <h2
-                className="mt-2 text-2xl font-black tracking-[-0.04em] text-[var(--voc-text)]"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
-              >
-                Các chủ đề học hiện có
-              </h2>
+        <div className="panel mt-4">
+          {isLoading ? (
+            <div className="empty">
+              <p className="empty__title">Đang tải…</p>
             </div>
-            <div className="rounded-2xl bg-[var(--voc-surface-strong)] p-3 text-[var(--voc-accent)]">
-              <Layers3 size={18} />
+          ) : topics.length === 0 ? (
+            <div className="empty">
+              <p className="empty__title">Chưa có chủ đề nào</p>
+              <p className="empty__text">Tạo chủ đề đầu tiên để gom nhóm từ theo lĩnh vực.</p>
+              <button type="button" onClick={() => setFormOpen(true)} className="btn btn--sm mt-2">
+                <Plus />
+                Thêm chủ đề
+              </button>
             </div>
-          </div>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Tên chủ đề</th>
+                    <th>Mô tả</th>
+                    <th className="w-24">Số từ</th>
+                    <th className="w-24" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {topics.map((topic) => (
+                    <tr key={topic.id}>
+                      <td>
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: topic.colorHex }}
+                          />
+                          <span className="font-medium text-[var(--voc-ink)]">{topic.name}</span>
+                        </span>
+                      </td>
+                      <td className="text-[var(--voc-ink-2)]">{topic.description || '—'}</td>
+                      <td className="font-mono text-[12px] text-[var(--voc-ink-2)]">{topic.vocabularyCount}</td>
+                      <td>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingTopicId(topic.id)
+                              setTopicForm({
+                                name: topic.name,
+                                description: topic.description,
+                                colorHex: topic.colorHex,
+                              })
+                              setFormOpen(true)
+                              window.scrollTo({ top: 0, behavior: 'smooth' })
+                            }}
+                            aria-label="Sửa"
+                            className="btn btn--ghost btn--icon btn--sm"
+                          >
+                            <Edit3 />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteTopic(topic.id)}
+                            aria-label="Xoá"
+                            className="btn btn--ghost btn--icon btn--sm text-[var(--voc-bad)]"
+                          >
+                            <Trash2 />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {isLoading ? (
-              <div className="col-span-full rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Đang tải danh sách chủ đề...
-              </div>
-            ) : topics.length === 0 ? (
-              <div className="col-span-full rounded-3xl border border-dashed border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-5 py-16 text-center text-sm text-[var(--voc-text-soft)]">
-                Hiện chưa có chủ đề nào.
-              </div>
-            ) : (
-              topics.map((topic) => (
-                <div key={topic.id} className="flex items-center gap-3 rounded-[18px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3.5">
-                  <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: topic.colorHex }} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
-                      <p className="truncate font-semibold text-[var(--voc-text)]">{topic.name}</p>
-                      <span className="shrink-0 text-xs text-[var(--voc-accent)]">{topic.vocabularyCount} từ</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-[var(--voc-text-soft)]">
-                      {topic.description || 'Chưa có mô tả'}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingTopicId(topic.id)
-                        setTopicForm({
-                          name: topic.name,
-                          description: topic.description,
-                          colorHex: topic.colorHex,
-                        })
-                      }}
-                      aria-label="Sửa"
-                      className="rounded-xl p-2 text-[var(--voc-text)] hover:bg-[var(--voc-accent-soft)] hover:text-[var(--voc-accent)]"
-                    >
-                      <Edit3 size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleDeleteTopic(topic.id)
-                      }}
-                      aria-label="Xoá"
-                      className="rounded-xl p-2 text-[var(--voc-text)] hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {!isLoading && topics.length > 0 && (
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <p className="text-xs text-[var(--voc-text-soft)]">
+          {!isLoading && topics.length > 0 && totalPages > 1 && (
+            <div className="panel__foot flex items-center justify-between gap-3">
+              <span className="mono-label">
                 Trang {page} / {totalPages}
-              </p>
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((current) => Math.max(current - 1, 1))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="btn btn--sm"
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft />
                   Trước
                 </button>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--voc-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--voc-text)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="btn btn--sm"
                 >
                   Tiếp
-                  <ChevronRight size={14} />
+                  <ChevronRight />
                 </button>
               </div>
             </div>

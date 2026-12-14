@@ -13,6 +13,10 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5120',
         changeOrigin: true,
+        // The speaking practice page opens a WebSocket through `/api/...`;
+        // without this the dev proxy answers the upgrade with a plain HTTP
+        // error and the page sits on "Đang kết nối" forever.
+        ws: true,
       },
     },
   },

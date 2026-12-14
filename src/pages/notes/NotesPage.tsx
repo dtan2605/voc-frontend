@@ -58,6 +58,7 @@ export default function NotesPage() {
   }, [])
 
   const handleSave = useCallback(async () => {
+    if (selectedId === null || saving) return
     setSaving(true)
     setError(null)
 
@@ -75,23 +76,19 @@ export default function NotesPage() {
       return
     }
 
-    if (typeof selectedId === 'number') {
-      const updated = await notesApi.update(selectedId, { title: draftTitle, content: draftContent })
-      setSaving(false)
-      if (!updated) {
-        setError('Không thể lưu ghi chú. Vui lòng thử lại.')
-        return
-      }
-      setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
-      setDirty(false)
+    const updated = await notesApi.update(selectedId, { title: draftTitle, content: draftContent })
+    setSaving(false)
+    if (!updated) {
+      setError('Không thể lưu ghi chú. Vui lòng thử lại.')
       return
     }
-
-    setSaving(false)
-  }, [selectedId, draftTitle, draftContent])
+    setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+    setDirty(false)
+  }, [selectedId, draftTitle, draftContent, saving])
 
   const handleDelete = useCallback(async () => {
-    if (typeof selectedId !== 'number') return
+    if (typeof selectedId !== 'number' || deleting) return
+    if (!window.confirm('Xoá ghi chú này? Thao tác không thể hoàn tác.')) return
     setDeleting(true)
     const ok = await notesApi.remove(selectedId)
     setDeleting(false)
@@ -101,114 +98,159 @@ export default function NotesPage() {
     }
     setNotes((prev) => prev.filter((n) => n.id !== selectedId))
     setSelectedId(null)
-  }, [selectedId])
+  }, [selectedId, deleting])
+
+  // Ctrl/Cmd+S saves without leaving the keyboard - writing notes is mostly
+  // typing, so reaching for the mouse to save is friction.
+  useEffect(() => {
+    if (selectedId === null) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        void handleSave()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedId, handleSave])
+
+  const isNew = selectedId === 'new'
+  const canSave = selectedId !== null && (dirty || isNew) && !saving
 
   return (
     <MainLayout
       eyebrow="Ghi chú"
-      title="Ghi chú của bạn"
-      description="Lưu ý tưởng bạn muốn nhớ, đồng bộ mọi thiết bị."
+      title="Ghi chú"
+      description="Ghi lại từ vựng, lỗi sai hay ý tưởng bạn muốn nhớ. Lưu bằng Ctrl/⌘ + S."
+      actionSlot={
+        <button type="button" onClick={startNewNote} className="btn btn--primary">
+          <Plus />
+          Ghi chú mới
+        </button>
+      }
     >
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <section className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-          <div className="mb-4 flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--voc-accent)]">
-              Danh sách ghi chú
+      {!loading && notes.length === 0 && selectedId === null ? (
+        <section className="panel mt-6">
+          <div className="empty py-16">
+            <FileText size={22} />
+            <p className="empty__title">Chưa có ghi chú nào</p>
+            <p className="empty__text">
+              Ghi chú tiện để dán từ mới, lỗi hay gặp hoặc dàn ý Writing. Bấm “Ghi chú mới” ở góc trên để bắt đầu.
             </p>
-            <button
-              type="button"
-              onClick={startNewNote}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--voc-accent)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-            >
-              <Plus size={14} /> Mới
-            </button>
+          </div>
+        </section>
+      ) : (
+      <div className="mt-6 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <section className="panel self-start">
+          <div className="panel__head">
+            <span className="panel__title">Danh sách</span>
+            <span className="mono-label">{notes.length}</span>
           </div>
 
           {loading ? (
-            <div className="flex items-center gap-2 py-6 text-sm text-[var(--voc-text-soft)]">
-              <Loader2 size={16} className="animate-spin" /> Đang tải...
+            <div className="empty">
+              <Loader2 size={18} className="animate-spin" />
+              <p className="empty__title">Đang tải…</p>
             </div>
           ) : notes.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[var(--voc-text-soft)]">Chưa có ghi chú nào.</p>
+            <div className="empty">
+              <FileText size={20} />
+              <p className="empty__title">Chưa có ghi chú</p>
+              <p className="empty__text">Bấm “Ghi chú mới” để tạo ghi chú đầu tiên.</p>
+            </div>
           ) : (
-            <div className="space-y-2">
-              {notes.map((note) => (
-                <button
-                  key={note.id}
-                  type="button"
-                  onClick={() => openNote(note)}
-                  className="w-full rounded-2xl border px-3.5 py-3 text-left transition-all"
-                  style={{
-                    borderColor: selectedId === note.id ? 'var(--voc-accent)' : 'var(--voc-border)',
-                    background: selectedId === note.id ? 'var(--voc-accent-soft)' : 'var(--voc-panel-muted)',
-                  }}
-                >
-                  <p className="truncate text-sm font-semibold text-[var(--voc-text)]">{note.title || 'Ghi chú không tiêu đề'}</p>
-                  <p className="mt-0.5 truncate text-xs text-[var(--voc-text-soft)]">{snippet(note.content)}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-[var(--voc-text-soft)]">{formatDate(note.updatedAt)}</p>
-                </button>
-              ))}
+            <div className="max-h-[70vh] overflow-y-auto">
+              {notes.map((note) => {
+                const active = selectedId === note.id
+                return (
+                  <button
+                    key={note.id}
+                    type="button"
+                    onClick={() => openNote(note)}
+                    className={`block w-full border-b border-[var(--voc-line)] px-4 py-3 text-left transition-colors last:border-b-0 ${
+                      active ? 'bg-[var(--voc-paper-2)]' : 'hover:bg-[var(--voc-paper-2)]'
+                    }`}
+                  >
+                    <span className="flex items-baseline gap-2">
+                      {active && <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--voc-accent)]" />}
+                      <span className="min-w-0 truncate text-[13px] font-medium text-[var(--voc-ink)]">
+                        {note.title || 'Ghi chú không tiêu đề'}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11.5px] text-[var(--voc-ink-3)]">{snippet(note.content)}</span>
+                    <span className="mt-1 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)]">
+                      {formatDate(note.updatedAt)}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           )}
         </section>
 
-        <section className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
+        <section className="panel min-h-[420px]">
           {selectedId === null ? (
-            <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 text-center text-[var(--voc-text-soft)]">
-              <FileText size={36} className="opacity-50" />
-              <p className="text-sm">Chọn hoặc tạo một ghi chú để bắt đầu.</p>
+            <div className="empty min-h-[420px]">
+              <FileText size={22} />
+              <p className="empty__title">Chọn một ghi chú</p>
+              <p className="empty__text">Hoặc tạo ghi chú mới ở góc trên bên phải.</p>
             </div>
           ) : (
-            <div className="flex h-full flex-col">
-              <input
-                type="text"
-                value={draftTitle}
-                onChange={(e) => {
-                  setDraftTitle(e.target.value)
-                  setDirty(true)
-                }}
-                placeholder="Tiêu đề ghi chú"
-                className="mb-4 w-full rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3 text-lg font-bold text-[var(--voc-text)] outline-none focus:border-[var(--voc-accent)]"
-              />
-              <textarea
-                value={draftContent}
-                onChange={(e) => {
-                  setDraftContent(e.target.value)
-                  setDirty(true)
-                }}
-                placeholder="Nội dung ghi chú..."
-                rows={14}
-                className="mb-4 w-full flex-1 resize-none rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3 text-sm leading-6 text-[var(--voc-text)] outline-none focus:border-[var(--voc-accent)]"
-              />
+            <>
+              <div className="panel__head">
+                <span className="panel__title">{isNew ? 'Ghi chú mới' : 'Đang sửa'}</span>
+                <span className="mono-label">{dirty ? 'Chưa lưu' : 'Đã lưu'}</span>
+              </div>
 
-              {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+              <div className="p-4">
+                <input
+                  type="text"
+                  value={draftTitle}
+                  onChange={(e) => {
+                    setDraftTitle(e.target.value)
+                    setDirty(true)
+                  }}
+                  placeholder="Tiêu đề ghi chú"
+                  className="w-full border-0 border-b border-[var(--voc-line)] bg-transparent px-0 pb-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-[var(--voc-ink)] outline-none focus:border-[var(--voc-ink)]"
+                />
+                <textarea
+                  value={draftContent}
+                  onChange={(e) => {
+                    setDraftContent(e.target.value)
+                    setDirty(true)
+                  }}
+                  placeholder="Nội dung ghi chú…"
+                  rows={16}
+                  className="textarea mt-3 min-h-[320px] resize-y border-0 bg-transparent px-0 text-[13.5px] leading-7 focus:shadow-none"
+                />
+              </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => void handleSave()}
-                  disabled={saving || !dirty && selectedId !== 'new'}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55"
-                >
-                  {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-                  {saving ? 'Đang lưu...' : 'Lưu ghi chú'}
+              <div className="panel__foot flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => void handleSave()} disabled={!canSave} className="btn btn--primary">
+                  {saving ? <Loader2 className="animate-spin" /> : <Save />}
+                  {saving ? 'Đang lưu…' : isNew ? 'Tạo ghi chú' : 'Lưu'}
                 </button>
                 {typeof selectedId === 'number' && (
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete()}
-                    disabled={deleting}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition-all hover:-translate-y-0.5 disabled:opacity-55"
-                  >
-                    {deleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
+                  <button type="button" onClick={() => void handleDelete()} disabled={deleting} className="btn btn--danger">
+                    {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
                     Xoá
                   </button>
                 )}
+                <span className="ml-auto hidden font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)] sm:inline">
+                  Ctrl/⌘ + S
+                </span>
               </div>
-            </div>
+
+              {error && (
+                <p className="border-t border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-2.5 text-[12px] text-[var(--voc-bad)]">
+                  {error}
+                </p>
+              )}
+            </>
           )}
         </section>
       </div>
+      )}
     </MainLayout>
   )
 }

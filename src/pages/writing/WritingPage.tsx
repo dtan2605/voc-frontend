@@ -53,15 +53,15 @@ function formatTime(totalSeconds: number | null): string {
 
 function CriterionRow({ label, criterion }: { label: string; criterion: RubricCriterionResult }) {
   return (
-    <div className="rounded-xl bg-[var(--voc-panel-muted)] px-4 py-3">
-      <div className="mb-1 flex items-center justify-between">
-        <span className="text-sm font-semibold text-[var(--voc-text)]">{label}</span>
-        <span className="text-sm font-bold text-[var(--voc-text)]">
+    <div className="py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[13px] font-medium text-[var(--voc-ink)]">{label}</span>
+        <span className="font-mono text-[13px] text-[var(--voc-ink)]">
           {criterion.band != null ? criterion.band.toFixed(1) : 'Chưa khả dụng'}
         </span>
       </div>
       {criterion.evidence.length > 0 && (
-        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-[var(--voc-text-soft)]">
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[11.5px] leading-5 text-[var(--voc-ink-2)]">
           {criterion.evidence.map((item, index) => (
             <li key={index}>{item}</li>
           ))}
@@ -75,104 +75,106 @@ function ResultView({ submission, onWriteAnother }: { submission: WritingSubmiss
   const { result } = submission
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-            AI ước tính (luyện tập)
-          </p>
-          {result.overall != null && (
-            <span className="rounded-full bg-[var(--voc-panel-muted)] px-3 py-1 text-lg font-bold text-[var(--voc-text)]">
-              {result.overall.toFixed(1)}
-            </span>
-          )}
-        </div>
-
-        <p className="mb-4 text-[11px] text-[var(--voc-text-soft)]">
-          Điểm AI ước tính, không phải điểm chính thức. Bài viết {submission.wordCount} từ (tối thiểu {submission.minWords}).
-        </p>
-
-        {result.status === 'scoring_unavailable' ? (
-          <p className="text-sm text-[var(--voc-accent)]">
-            Không chấm được bài viết này do lỗi AI - không phải 0 điểm, hãy thử lại.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            <CriterionRow label={taskResponseLabel(submission.taskType)} criterion={result.taskResponse} />
-            <CriterionRow label="Coherence & Cohesion" criterion={result.coherenceCohesion} />
-            <CriterionRow label="Lexical Resource" criterion={result.lexicalResource} />
-            <CriterionRow label="Grammatical Range & Accuracy" criterion={result.grammaticalRangeAccuracy} />
+    <div className="mt-6 space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+        <section className="panel">
+          <div className="panel__head">
+            <span className="panel__title">Kết quả chấm (AI ước tính)</span>
+            {result.overall != null && <span className="badge badge--accent">{result.overall.toFixed(1)}</span>}
           </div>
-        )}
+          <div className="panel__body">
+            <p className="text-[11.5px] text-[var(--voc-ink-3)]">
+              Điểm AI ước tính, không phải điểm chính thức. Bài viết {submission.wordCount} từ (tối thiểu{' '}
+              {submission.minWords}).
+            </p>
 
-        {result.strengths.length > 0 && (
-          <div className="mt-4 rounded-xl bg-[var(--voc-panel-muted)] px-3 py-2.5">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">Điểm mạnh</p>
-            <ul className="list-disc space-y-0.5 pl-5 text-sm text-[var(--voc-text)]">
-              {result.strengths.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+            {result.status === 'scoring_unavailable' ? (
+              <p className="mt-3 border-l-2 border-[var(--voc-bad)] pl-3 text-[13px] text-[var(--voc-bad)]">
+                Không chấm được bài viết này do lỗi AI — không phải 0 điểm, hãy thử lại.
+              </p>
+            ) : (
+              <div className="mt-3 divide-y divide-[var(--voc-line)] border-y border-[var(--voc-line)]">
+                <CriterionRow label={taskResponseLabel(submission.taskType)} criterion={result.taskResponse} />
+                <CriterionRow label="Coherence & Cohesion" criterion={result.coherenceCohesion} />
+                <CriterionRow label="Lexical Resource" criterion={result.lexicalResource} />
+                <CriterionRow label="Grammatical Range & Accuracy" criterion={result.grammaticalRangeAccuracy} />
+              </div>
+            )}
+
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {result.strengths.length > 0 && (
+                <div>
+                  <p className="mono-label text-[var(--voc-good)]">Điểm mạnh</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] leading-5 text-[var(--voc-ink-2)]">
+                    {result.strengths.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {result.improvements.length > 0 && (
+                <div>
+                  <p className="mono-label text-[var(--voc-warn)]">Cần cải thiện</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] leading-5 text-[var(--voc-ink-2)]">
+                    {result.improvements.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {result.suggestedRewrite && (
+              <div className="mt-4 border-l-2 border-[var(--voc-accent)] pl-3">
+                <p className="mono-label">Gợi ý diễn đạt lại</p>
+                <p className="mt-1 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{result.suggestedRewrite}</p>
+              </div>
+            )}
+
+            <p className="mt-4 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)]">
+              rubric {result.rubricVersion} · model {result.modelVersion} · prompt {result.promptVersion}
+            </p>
           </div>
-        )}
+        </section>
 
-        {result.improvements.length > 0 && (
-          <div className="mt-3 rounded-xl bg-[var(--voc-panel-muted)] px-3 py-2.5">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">Cần cải thiện</p>
-            <ul className="list-disc space-y-0.5 pl-5 text-sm text-[var(--voc-text)]">
-              {result.improvements.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
+        <aside className="space-y-4">
+          <div className="panel">
+            <div className="panel__head">
+              <span className="panel__title">Đề bài</span>
+              {submission.promptTopic && <span className="badge badge--accent">{submission.promptTopic}</span>}
+            </div>
+            <div className="panel__body">
+              {submission.promptSource !== 'preset' && (
+                <span className="badge mb-2">{PROMPT_SOURCE_LABELS[submission.promptSource]}</span>
+              )}
+              <p className="whitespace-pre-wrap text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{submission.promptText}</p>
+              {(submission.promptVisualData || submission.promptDataText) && (
+                <div className="mt-3">
+                  <WritingVisualPanel
+                    visualType={submission.promptVisualType}
+                    visualData={submission.promptVisualData}
+                    fallbackText={submission.promptDataText}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        )}
 
-        {result.suggestedRewrite && (
-          <div className="mt-3 rounded-xl bg-[var(--voc-panel-muted)] px-3 py-2.5">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--voc-text-soft)]">Gợi ý diễn đạt lại</p>
-            <p className="text-sm text-[var(--voc-text)]">{result.suggestedRewrite}</p>
+          <div className="panel">
+            <div className="panel__head">
+              <span className="panel__title">Bài viết của bạn</span>
+              <span className="mono-label">{submission.wordCount} từ</span>
+            </div>
+            <p className="max-h-[420px] overflow-y-auto whitespace-pre-wrap px-4 py-4 text-[12.5px] leading-6 text-[var(--voc-ink)]">
+              {submission.essayText}
+            </p>
           </div>
-        )}
+        </aside>
+      </div>
 
-        <p className="mt-4 text-[10px] text-[var(--voc-text-soft)]">
-          rubric {result.rubricVersion} · model {result.modelVersion} · prompt {result.promptVersion}
-        </p>
-      </section>
-
-      <section className="rounded-[32px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)] sm:p-7">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">Đề bài</p>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {submission.promptTopic && (
-            <span className="rounded-full bg-[var(--voc-accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--voc-accent)]">
-              {submission.promptTopic}
-            </span>
-          )}
-          {submission.promptSource !== 'preset' && (
-            <span className="rounded-full bg-[var(--voc-panel-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--voc-text-soft)]">
-              {PROMPT_SOURCE_LABELS[submission.promptSource]}
-            </span>
-          )}
-        </div>
-        <p className="mb-4 whitespace-pre-wrap text-sm leading-6 text-[var(--voc-text-soft)]">{submission.promptText}</p>
-        {(submission.promptVisualData || submission.promptDataText) && (
-          <div className="mb-4">
-            <WritingVisualPanel
-              visualType={submission.promptVisualType}
-              visualData={submission.promptVisualData}
-              fallbackText={submission.promptDataText}
-            />
-          </div>
-        )}
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">Bài viết của bạn</p>
-        <p className="whitespace-pre-wrap text-sm leading-6 text-[var(--voc-text)]">{submission.essayText}</p>
-      </section>
-
-      <button
-        type="button"
-        onClick={onWriteAnother}
-        className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
-      >
-        <PenLine size={16} /> Viết bài khác
+      <button type="button" onClick={onWriteAnother} className="btn btn--primary">
+        <PenLine />
+        Viết bài khác
       </button>
     </div>
   )
@@ -395,63 +397,47 @@ export default function WritingPage() {
   return (
     <MainLayout
       eyebrow="Viết"
-      title="Luyện IELTS Writing"
-      description="Chọn đề, viết bài, nhận phản hồi từ AI."
+      title="Luyện Writing"
+      description="Chọn đề, viết trong thời gian quy định, rồi đọc phản hồi theo bốn tiêu chí chấm."
       actionSlot={
-        <button
-          type="button"
-          onClick={() => void openHistory()}
-          className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] hover:-translate-y-0.5"
-        >
-          <History size={15} /> Lịch sử bài viết
+        <button type="button" onClick={() => void openHistory()} className="btn">
+          <History />
+          Lịch sử bài viết
         </button>
       }
     >
       {historyDetail ? (
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => setHistoryDetail(null)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]"
-          >
-            <ArrowLeft size={15} /> Quay lại
+        <div className="mt-6">
+          <button type="button" onClick={() => setHistoryDetail(null)} className="btn btn--sm">
+            <ArrowLeft />
+            Quay lại
           </button>
           <ResultView submission={historyDetail} onWriteAnother={resetToSetup} />
         </div>
       ) : phase === 'setup' ? (
-        <div className="space-y-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-3" role="group" aria-label="Chọn loại bài IELTS Writing">
-              {TASK_TYPES.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => changeTaskType(type)}
-                  aria-pressed={taskType === type}
-                  className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all ${
-                    taskType === type ? '' : 'hover:-translate-y-0.5'
-                  }`}
-                  style={{
-                    borderColor: taskType === type ? 'var(--voc-accent)' : 'var(--voc-border)',
-                    background: taskType === type ? 'var(--voc-accent-soft)' : 'var(--voc-panel)',
-                    color: taskType === type ? 'var(--voc-accent)' : 'var(--voc-text)',
-                  }}
-                >
-                  {TASK_TYPE_LABELS[type]}
-                </button>
-              ))}
-            </div>
-
+        <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {TASK_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => changeTaskType(type)}
+                aria-pressed={taskType === type}
+                className={`chip${taskType === type ? ' is-active' : ''}`}
+              >
+                {TASK_TYPE_LABELS[type]}
+              </button>
+            ))}
             <button
               type="button"
               onClick={() => void generateRandomPrompt()}
               disabled={generatingPrompt || loadingPrompts}
               aria-busy={generatingPrompt}
               aria-describedby="writing-prompt-generation-status"
-              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-4 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto"
+              className="btn ml-auto"
             >
-              {generatingPrompt ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
-              {generatingPrompt ? 'AI đang tạo chủ đề...' : 'Chủ đề ngẫu nhiên từ AI'}
+              {generatingPrompt ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+              {generatingPrompt ? 'AI đang tạo đề…' : 'Đề ngẫu nhiên từ AI'}
             </button>
           </div>
 
@@ -462,7 +448,7 @@ export default function WritingPage() {
           >
             {generatingPrompt && !generationError && <span>AI đang tạo chủ đề mới.</span>}
             {generationError && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-700">
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-4 py-3 text-[13px] text-[var(--voc-bad)]">
                 <span className="inline-flex items-center gap-2">
                   <AlertTriangle size={15} aria-hidden="true" /> {generationError}
                 </span>
@@ -470,7 +456,7 @@ export default function WritingPage() {
                   type="button"
                   onClick={() => void generateRandomPrompt()}
                   disabled={generatingPrompt}
-                  className="font-semibold underline underline-offset-4 disabled:opacity-55"
+                  className="font-medium underline underline-offset-2 disabled:opacity-55"
                 >
                   Thử lại
                 </button>
@@ -479,209 +465,224 @@ export default function WritingPage() {
           </div>
 
           {loadingPrompts ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-[var(--voc-text-soft)]" role="status">
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Đang tải đề bài...
+            <div className="panel">
+              <div className="empty">
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                <p className="empty__title">Đang tải đề bài…</p>
+              </div>
             </div>
           ) : promptLoadError ? (
-            <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-5 text-sm text-[var(--voc-text)]" role="alert">
-              <p className="flex items-center gap-2">
-                <AlertTriangle size={16} className="text-amber-600" aria-hidden="true" /> {promptLoadError}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoadingPrompts(true)
-                  setPromptLoadError(null)
-                  setPrompts([])
-                  setPromptReloadKey((current) => current + 1)
-                }}
-                className="mt-3 rounded-xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-3 py-2 font-semibold text-[var(--voc-text)] hover:border-[var(--voc-accent)]/40"
-              >
-                Tải lại danh sách đề
-              </button>
+            <div className="panel">
+              <div className="empty">
+                <AlertTriangle size={20} className="text-[var(--voc-warn)]" aria-hidden="true" />
+                <p className="empty__title">{promptLoadError}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoadingPrompts(true)
+                    setPromptLoadError(null)
+                    setPrompts([])
+                    setPromptReloadKey((current) => current + 1)
+                  }}
+                  className="btn btn--sm mt-2"
+                >
+                  Tải lại danh sách đề
+                </button>
+              </div>
             </div>
           ) : prompts.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel)] px-4 py-8 text-center text-sm text-[var(--voc-text-soft)]">
-              Chưa có đề cho loại bài này - thử tạo chủ đề bằng AI.
+            <div className="panel">
+              <div className="empty">
+                <PenLine size={20} />
+                <p className="empty__title">Chưa có đề cho loại bài này</p>
+                <p className="empty__text">Bấm “Đề ngẫu nhiên từ AI” để tạo một đề mới cùng loại.</p>
+              </div>
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {prompts.map((prompt) => (
-                <button
-                  key={prompt.id}
-                  type="button"
-                  onClick={() => startWriting(prompt)}
-                  className="rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 text-left shadow-[0_14px_36px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-[var(--voc-accent)]/40"
-                >
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[var(--voc-accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--voc-accent)]">
-                      {prompt.topic}
-                    </span>
-                    {prompt.source !== 'preset' && (
-                      <span className="rounded-full bg-[var(--voc-panel-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--voc-text-soft)]">
-                        {PROMPT_SOURCE_LABELS[prompt.source]}
+            <div className="panel">
+              <div className="panel__head">
+                <span className="panel__title">Chọn đề</span>
+                <span className="mono-label">{prompts.length} đề</span>
+              </div>
+              <div className="list">
+                {prompts.map((prompt) => (
+                  <button
+                    key={prompt.id}
+                    type="button"
+                    onClick={() => startWriting(prompt)}
+                    className="list-row items-start text-left"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="text-[13.5px] font-medium text-[var(--voc-ink)]">{prompt.title}</span>
+                        <span className="badge">{prompt.topic}</span>
+                        {prompt.source !== 'preset' && <span className="badge">{PROMPT_SOURCE_LABELS[prompt.source]}</span>}
                       </span>
-                    )}
-                  </div>
-                  <p className="text-sm font-bold text-[var(--voc-text)]">{prompt.title}</p>
-                  <p className="mt-2 line-clamp-3 text-xs leading-5 text-[var(--voc-text-soft)]">{prompt.instructions}</p>
-                  <div className="mt-3 flex items-center gap-3 text-[11px] text-[var(--voc-text-soft)]">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock size={12} /> {prompt.suggestedMinutes} phút
+                      <span className="mt-1 block line-clamp-2 text-[12px] leading-5 text-[var(--voc-ink-2)]">
+                        {prompt.instructions}
+                      </span>
+                      <span className="mt-1.5 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--voc-ink-3)]">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={11} /> {prompt.suggestedMinutes} phút
+                        </span>
+                        <span>Tối thiểu {prompt.minWords} từ</span>
+                      </span>
                     </span>
-                    <span>Tối thiểu {prompt.minWords} từ</span>
-                  </div>
-                </button>
-              ))}
+                    <span className="shrink-0 self-center font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--voc-ink-3)]">
+                      Chọn →
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
       ) : (phase === 'writing' || phase === 'submitting') && selectedPrompt ? (
-        <div className="space-y-6">
-          <section className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-              {TASK_TYPE_LABELS[selectedPrompt.taskType]}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[var(--voc-accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--voc-accent)]">
-                {selectedPrompt.topic}
-              </span>
-              {selectedPrompt.source !== 'preset' && (
-                <span className="rounded-full bg-[var(--voc-panel-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--voc-text-soft)]">
-                  {PROMPT_SOURCE_LABELS[selectedPrompt.source]}
+        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="panel">
+            <div className="panel__head">
+              <span className="panel__title">Bài viết của bạn</span>
+              {started ? (
+                <span
+                  className={`inline-flex items-center gap-1.5 font-mono text-[12px] font-medium tabular-nums ${
+                    timeExpired
+                      ? 'text-[var(--voc-bad)]'
+                      : remainingSeconds !== null && remainingSeconds <= 60
+                        ? 'text-[var(--voc-warn)]'
+                        : 'text-[var(--voc-ink)]'
+                  }`}
+                >
+                  <Clock size={13} /> {formatTime(remainingSeconds)}
                 </span>
+              ) : (
+                <span className="mono-label">{selectedPrompt.suggestedMinutes} phút</span>
               )}
             </div>
-            <h2 className="mt-2 text-xl font-black text-[var(--voc-text)]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-              {selectedPrompt.title}
-            </h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[var(--voc-text-soft)]">{selectedPrompt.instructions}</p>
-            {selectedPrompt.source === 'preset_fallback' && (
-              <p className="mt-3 rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-700">
-                AI chưa tạo được đề mới - đã chọn tạm một đề có sẵn cùng loại.
-              </p>
-            )}
-            {(selectedPrompt.visualData || selectedPrompt.dataText) && (
-              <div className="mt-3">
-                <WritingVisualPanel
-                  visualType={selectedPrompt.visualType}
-                  visualData={selectedPrompt.visualData}
-                  fallbackText={selectedPrompt.dataText}
+
+            {!started ? (
+              <div className="empty">
+                <PenLine size={20} />
+                <p className="empty__title">Sẵn sàng bắt đầu?</p>
+                <p className="empty__text">
+                  <strong className="text-[var(--voc-ink)]">{selectedPrompt.suggestedMinutes} phút</strong> tính từ khi
+                  bấm bắt đầu. Hết giờ sẽ tự động nộp bài.
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button type="button" onClick={resetToSetup} className="btn btn--sm">
+                    <ArrowLeft />
+                    Chọn đề khác
+                  </button>
+                  <button type="button" onClick={beginWriting} className="btn btn--primary">
+                    <PenLine />
+                    Bắt đầu viết
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4">
+                <textarea
+                  value={essayText}
+                  onChange={(e) => setEssayText(e.target.value)}
+                  readOnly={phase === 'submitting' || timeExpired}
+                  placeholder="Viết bài của bạn vào đây…"
+                  rows={20}
+                  className="textarea min-h-[440px] resize-y text-[14px] leading-7"
                 />
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <span
+                    className={`font-mono text-[11px] uppercase tracking-[0.08em] ${
+                      underMinWords ? 'text-[var(--voc-warn)]' : 'text-[var(--voc-ink-3)]'
+                    }`}
+                  >
+                    {wordCount} từ{underMinWords && ` · tối thiểu ${selectedPrompt.minWords}`}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={resetToSetup} disabled={phase === 'submitting'} className="btn btn--sm">
+                      <ArrowLeft />
+                      Chọn đề khác
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSubmit()}
+                      disabled={phase === 'submitting' || !essayText.trim()}
+                      className="btn btn--primary"
+                    >
+                      {phase === 'submitting' ? (
+                        <>
+                          <Loader2 className="animate-spin" /> Đang chấm…
+                        </>
+                      ) : (
+                        <>
+                          <Send /> Nộp bài
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {timeExpired && !essayText.trim() && phase === 'writing' && (
+                  <p className="mt-3 flex items-center gap-2 text-[12.5px] text-[var(--voc-bad)]">
+                    <AlertTriangle size={14} /> Đã hết giờ, chưa có nội dung để nộp — chọn đề khác để luyện lại.
+                  </p>
+                )}
+                {error && (
+                  <p className="mt-3 flex items-center gap-2 text-[12.5px] text-[var(--voc-bad)]">
+                    <AlertTriangle size={14} /> {error}
+                  </p>
+                )}
+                {phase === 'submitting' && (
+                  <p className="mt-2 text-[11.5px] text-[var(--voc-ink-3)]">Có thể mất tới 3 phút — đừng đóng trang.</p>
+                )}
               </div>
             )}
           </section>
 
-          {!started ? (
-            <section className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <div className="flex flex-col items-center gap-4 py-6 text-center">
-                <p className="max-w-md text-sm leading-6 text-[var(--voc-text-soft)]">
-                  <strong className="text-[var(--voc-text)]">{selectedPrompt.suggestedMinutes} phút</strong> kể từ khi
-                  bấm Bắt đầu. Hết giờ sẽ tự động nộp bài.
-                </p>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={resetToSetup}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] hover:-translate-y-0.5"
-                  >
-                    <ArrowLeft size={15} /> Chọn đề khác
-                  </button>
-                  <button
-                    type="button"
-                    onClick={beginWriting}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5"
-                  >
-                    <PenLine size={16} /> Bắt đầu viết
-                  </button>
-                </div>
+          <aside className="space-y-4 lg:sticky lg:top-[78px] lg:self-start">
+            <div className="panel">
+              <div className="panel__head">
+                <span className="panel__title">Đề bài</span>
+                <span className="badge badge--accent">{selectedPrompt.topic}</span>
               </div>
-            </section>
-          ) : (
-            <section className="rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_14px_40px_var(--voc-shadow-soft)]">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                  Bài viết của bạn
+              <div className="panel__body">
+                <p className="mono-label">{TASK_TYPE_LABELS[selectedPrompt.taskType]}</p>
+                <h2 className="mt-1.5 font-display text-[16px] font-semibold tracking-[-0.02em] text-[var(--voc-ink)]">
+                  {selectedPrompt.title}
+                </h2>
+                <p className="mt-2 whitespace-pre-wrap text-[12.5px] leading-6 text-[var(--voc-ink-2)]">
+                  {selectedPrompt.instructions}
                 </p>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums ${
-                    timeExpired
-                      ? 'bg-red-500/15 text-red-600'
-                      : remainingSeconds !== null && remainingSeconds <= 60
-                        ? 'bg-amber-500/15 text-amber-600'
-                        : 'bg-[var(--voc-accent-soft)] text-[var(--voc-accent)]'
-                  }`}
-                >
-                  <Clock size={14} /> {formatTime(remainingSeconds)}
-                </span>
+                {selectedPrompt.source === 'preset_fallback' && (
+                  <p className="mt-3 border-l-2 border-[var(--voc-warn)] bg-[var(--voc-warn-soft)] px-3 py-2 text-[11.5px] leading-5 text-[var(--voc-warn)]">
+                    AI chưa tạo được đề mới — đã chọn tạm một đề có sẵn cùng loại.
+                  </p>
+                )}
+                {(selectedPrompt.visualData || selectedPrompt.dataText) && (
+                  <div className="mt-3">
+                    <WritingVisualPanel
+                      visualType={selectedPrompt.visualType}
+                      visualData={selectedPrompt.visualData}
+                      fallbackText={selectedPrompt.dataText}
+                    />
+                  </div>
+                )}
               </div>
-              <textarea
-                value={essayText}
-                onChange={(e) => setEssayText(e.target.value)}
-                readOnly={phase === 'submitting' || timeExpired}
-                placeholder="Viết bài của bạn vào đây..."
-                rows={16}
-                className="w-full resize-none rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3 text-sm leading-6 text-[var(--voc-text)] outline-none focus:border-[var(--voc-accent)] read-only:opacity-70"
-              />
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <span className={`text-sm font-semibold ${underMinWords ? 'text-amber-600' : 'text-[var(--voc-text-soft)]'}`}>
-                  {wordCount} từ {underMinWords && `(tối thiểu ${selectedPrompt.minWords} từ)`}
-                </span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={resetToSetup}
-                    disabled={phase === 'submitting'}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-[var(--voc-border)] px-4 py-2.5 text-sm font-semibold text-[var(--voc-text)] hover:-translate-y-0.5 disabled:opacity-55"
-                  >
-                    <ArrowLeft size={15} /> Chọn đề khác
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleSubmit()}
-                    disabled={phase === 'submitting' || !essayText.trim()}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(135deg,var(--voc-accent)_0%,var(--voc-accent-strong)_100%)] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_28px_var(--voc-shadow-soft)] transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55"
-                  >
-                    {phase === 'submitting' ? (
-                      <>
-                        <Loader2 size={15} className="animate-spin" /> Đang chấm điểm...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={15} /> Nộp bài chấm điểm
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-              {timeExpired && !essayText.trim() && phase === 'writing' && (
-                <p className="mt-3 flex items-center gap-2 text-sm text-red-600">
-                  <AlertTriangle size={15} /> Đã hết giờ, chưa có nội dung để nộp - chọn đề khác để luyện lại.
-                </p>
-              )}
-              {error && (
-                <p className="mt-3 flex items-center gap-2 text-sm text-red-600">
-                  <AlertTriangle size={15} /> {error}
-                </p>
-              )}
-              {phase === 'submitting' && (
-                <p className="mt-2 text-xs text-[var(--voc-text-soft)]">Có thể mất tới 3 phút - đừng đóng trang.</p>
-              )}
-            </section>
-          )}
+            </div>
+          </aside>
         </div>
       ) : phase === 'result' && result ? (
         <ResultView submission={result} onWriteAnother={resetToSetup} />
       ) : null}
 
       {showHistory && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 pt-12">
-          <div className="mx-4 w-full max-w-2xl rounded-[28px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_24px_50px_var(--voc-shadow-strong)]">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--voc-accent)]/70">
-                Lịch sử bài viết
-              </p>
-              <div className="flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-10">
+          <div className="w-full max-w-2xl rounded border border-[var(--voc-line-strong)] bg-[var(--voc-panel)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--voc-line)] px-5 py-3.5">
+              <div>
+                <p className="mono-label">Lịch sử</p>
+                <p className="mt-0.5 text-[13px] font-medium text-[var(--voc-ink)]">Bài viết đã nộp</p>
+              </div>
+              <div className="flex items-center gap-1.5">
                 {history.length > 0 && !loadingHistory && (
                   <>
                     <button
@@ -689,78 +690,83 @@ export default function WritingPage() {
                       onClick={() => setSelectedHistoryIds(
                         selectedHistoryIds.size === history.length ? new Set() : new Set(history.map((item) => item.submissionId))
                       )}
-                      className="text-xs font-semibold text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]"
+                      className="btn btn--ghost btn--sm"
                     >
-                      {selectedHistoryIds.size === history.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                      {selectedHistoryIds.size === history.length ? 'Bỏ chọn' : 'Chọn hết'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void deleteSelectedHistory()}
                       disabled={selectedHistoryIds.size === 0 || deletingHistory}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn btn--danger btn--sm"
                     >
-                      <Trash2 size={14} /> {deletingHistory ? 'Đang xóa...' : `Xóa (${selectedHistoryIds.size})`}
+                      <Trash2 /> {deletingHistory ? 'Đang xoá…' : `Xoá (${selectedHistoryIds.size})`}
                     </button>
                   </>
                 )}
-                <button type="button" onClick={() => setShowHistory(false)} className="text-sm text-[var(--voc-text-soft)] hover:text-[var(--voc-text)]">
+                <button
+                  type="button"
+                  onClick={() => setShowHistory(false)}
+                  className="btn btn--ghost btn--icon btn--sm"
+                  aria-label="Đóng"
+                >
                   ✕
                 </button>
               </div>
             </div>
-            {historyActionError && (
-              <p className="mb-4 flex items-center gap-2 text-sm text-red-700">
-                <AlertTriangle size={15} /> {historyActionError}
-              </p>
-            )}
-            {loadingHistory ? (
-              <div className="flex items-center gap-2 py-6 text-sm text-[var(--voc-text-soft)]">
-                <Loader2 size={16} className="animate-spin" /> Đang tải...
-              </div>
-            ) : history.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[var(--voc-text-soft)]">Chưa có bài viết nào.</p>
-            ) : (
-              <div className="space-y-2">
-                {history.map((item) => (
-                  <div
-                    key={item.submissionId}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--voc-accent)]/30"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedHistoryIds.has(item.submissionId)}
-                      onChange={() => toggleHistorySelection(item.submissionId)}
-                      aria-label={`Chọn bài viết ${item.promptTitle}`}
-                      className="h-4 w-4 shrink-0 accent-[var(--voc-accent)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void openHistoryDetail(item.submissionId)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-4 text-left"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[var(--voc-text)]">{item.promptTitle}</p>
-                        <p className="mt-0.5 text-xs text-[var(--voc-text-soft)]">
-                          {item.promptTopic && <>{item.promptTopic} · </>}
-                          {TASK_TYPE_LABELS[item.taskType]}
-                          {item.promptSource !== 'preset' && <> · {PROMPT_SOURCE_LABELS[item.promptSource]}</>} ·{' '}
-                          {formatDate(item.createdAtUtc)}
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        {item.overall != null ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--voc-accent-soft)] px-3 py-1 text-sm font-bold text-[var(--voc-accent)]">
-                            <CheckCircle2 size={13} /> {item.overall.toFixed(1)}
+
+            <div className="max-h-[70vh] overflow-y-auto p-3">
+              {historyActionError && (
+                <p className="mb-3 flex items-center gap-2 border border-[var(--voc-bad)] bg-[var(--voc-bad-soft)] px-3 py-2 text-[12px] text-[var(--voc-bad)]">
+                  <AlertTriangle size={14} /> {historyActionError}
+                </p>
+              )}
+              {loadingHistory ? (
+                <div className="flex items-center gap-2 px-2 py-8 text-[13px] text-[var(--voc-ink-3)]">
+                  <Loader2 size={15} className="animate-spin" /> Đang tải…
+                </div>
+              ) : history.length === 0 ? (
+                <p className="px-2 py-10 text-center text-[13px] text-[var(--voc-ink-3)]">Chưa có bài viết nào.</p>
+              ) : (
+                <div className="divide-y divide-[var(--voc-line)]">
+                  {history.map((item) => (
+                    <div key={item.submissionId} className="flex items-center gap-3 px-2 py-2.5">
+                      <input
+                        type="checkbox"
+                        checked={selectedHistoryIds.has(item.submissionId)}
+                        onChange={() => toggleHistorySelection(item.submissionId)}
+                        aria-label={`Chọn bài viết ${item.promptTitle}`}
+                        className="h-3.5 w-3.5 shrink-0 accent-[var(--voc-accent)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void openHistoryDetail(item.submissionId)}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-4 text-left"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-medium text-[var(--voc-ink)]">{item.promptTitle}</span>
+                          <span className="mt-0.5 block truncate text-[11px] text-[var(--voc-ink-3)]">
+                            {item.promptTopic && <>{item.promptTopic} · </>}
+                            {TASK_TYPE_LABELS[item.taskType]}
+                            {item.promptSource !== 'preset' && <> · {PROMPT_SOURCE_LABELS[item.promptSource]}</>} ·{' '}
+                            {formatDate(item.createdAtUtc)}
                           </span>
-                        ) : (
-                          <span className="text-xs text-[var(--voc-text-soft)]">Chưa có điểm</span>
-                        )}
-                      </div>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+                        </span>
+                        <span className="shrink-0 text-right">
+                          {item.overall != null ? (
+                            <span className="badge badge--accent">
+                              <CheckCircle2 size={11} /> {item.overall.toFixed(1)}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-[var(--voc-ink-3)]">Chưa có điểm</span>
+                          )}
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

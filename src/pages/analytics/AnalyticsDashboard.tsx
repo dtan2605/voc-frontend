@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { BookOpen, CheckCircle2, Flame, GraduationCap, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import type { ChartOptions } from 'chart.js'
 import {
   Chart as ChartJS,
@@ -13,6 +14,7 @@ import {
   Legend,
 } from 'chart.js'
 import { Line, Bar, Doughnut } from 'react-chartjs-2'
+import MainLayout from '../../layouts/MainLayout'
 import { grammarApi } from '../../api/grammarApi'
 import { learningApi } from '../../api/learningApi'
 import type { LearningProgressResponse } from '../../types/learning'
@@ -20,65 +22,49 @@ import type { GrammarPracticeSummaryResponse } from '../../types/grammar'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Tooltip, Legend)
 
-// Matches the palette/axis convention already established in
-// WritingVisualPanel.tsx - a fixed mid-gray reads fine on both the light and
-// dark theme's panel backgrounds without needing to react to the theme.
-const PALETTE = ['#c51e3a', '#2f6fed', '#1f9d55', '#e08e0b']
-const AXIS_COLOR = '#8a8a8a'
-const GRID_COLOR = 'rgba(120, 120, 120, 0.15)'
+// Editorial palette: the accent is the one "loud" colour; everything else is
+// ink or a muted functional tone so charts read as data, not decoration.
+const PALETTE = ['#e23d16', '#2f6b4f', '#8a5a12', '#55504a']
+const AXIS_COLOR = '#857e73'
+const GRID_COLOR = 'rgba(120, 120, 120, 0.16)'
 
-function StatCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string
-  value: string
-  hint: string
-}) {
+function StatCard({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-[22px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-5 shadow-[0_12px_28px_var(--voc-shadow-soft)]">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--voc-text-soft)]">{label}</p>
-      <p className="mt-3 text-3xl font-black text-[var(--voc-text)]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-        {value}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-[var(--voc-text-soft)]">{hint}</p>
+    <div className="stat">
+      <p className="stat__label">{label}</p>
+      <p className="stat__value">{value}</p>
+      <p className="stat__hint">{hint}</p>
     </div>
   )
 }
 
 function SectionPanel({
-  icon,
   title,
   subtitle,
   children,
 }: {
-  icon: ReactNode
   title: string
   subtitle: string
   children: ReactNode
 }) {
   return (
-    <section className="rounded-[30px] border border-[var(--voc-border)] bg-[var(--voc-panel)] p-6 shadow-[0_18px_50px_var(--voc-shadow-soft)]">
-      <div className="mb-5 flex items-start justify-between gap-4">
+    <section className="panel page-section">
+      <div className="panel__head">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-[var(--voc-accent-soft)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--voc-accent)]">
-            {icon}
-            {title}
-          </div>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--voc-text-soft)]">{subtitle}</p>
+          <span className="panel__title">{title}</span>
+          <p className="mt-1 max-w-[62ch] text-[12px] leading-5 text-[var(--voc-ink-3)]">{subtitle}</p>
         </div>
       </div>
-      {children}
+      <div className="panel__body">{children}</div>
     </section>
   )
 }
 
 function ChartCard({ title, height, children }: { title: string; height: number; children: ReactNode }) {
   return (
-    <div className="rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--voc-text-soft)]">{title}</p>
-      <div className="mt-4" style={{ height }}>
+    <div className="border border-[var(--voc-line)] p-4">
+      <p className="mono-label">{title}</p>
+      <div className="mt-3" style={{ height }}>
         {children}
       </div>
     </div>
@@ -96,7 +82,7 @@ function buildLearningRemark(progress: LearningProgressResponse | null) {
   const streak = progress?.overview.currentStudyStreakDays ?? 0
 
   if (sessions === 0) {
-    return 'Chưa có phiên nào - bắt đầu để hệ thống ghi nhận dữ liệu.'
+    return 'Chưa có phiên nào — bắt đầu để hệ thống ghi nhận dữ liệu.'
   }
 
   if (accuracy >= 80) {
@@ -116,7 +102,7 @@ function buildGrammarRemark(progress: GrammarPracticeSummaryResponse | null) {
   const streak = progress?.overview.currentStudyStreakDays ?? 0
 
   if (sessions === 0) {
-    return 'Chưa có phiên nào - hoàn thành một bài để xem thống kê.'
+    return 'Chưa có phiên nào — hoàn thành một bài để xem thống kê.'
   }
 
   if (accuracy >= 80) {
@@ -127,10 +113,11 @@ function buildGrammarRemark(progress: GrammarPracticeSummaryResponse | null) {
     return `${sessions} phiên đã làm. Tập trung vào các thì còn yếu.`
   }
 
-  return `Độ chính xác còn thấp. Luyện ngắn nhưng thường xuyên để cải thiện.`
+  return 'Độ chính xác còn thấp. Luyện ngắn nhưng thường xuyên để cải thiện.'
 }
 
 export default function AnalyticsDashboard() {
+  const navigate = useNavigate()
   const [learning, setLearning] = useState<LearningProgressResponse | null>(null)
   const [grammar, setGrammar] = useState<GrammarPracticeSummaryResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -187,10 +174,10 @@ export default function AnalyticsDashboard() {
           data: (learning?.dailyActivity ?? []).map((day) => day.reviewCount),
           borderColor: PALETTE[0],
           backgroundColor: `${PALETTE[0]}22`,
-          borderWidth: 3,
+          borderWidth: 2,
           fill: true,
-          tension: 0.35,
-          pointRadius: 3,
+          tension: 0.32,
+          pointRadius: 2,
           pointBackgroundColor: PALETTE[0],
         },
         {
@@ -198,10 +185,10 @@ export default function AnalyticsDashboard() {
           data: (grammar?.dailyActivity ?? []).map((day) => day.questionCount),
           borderColor: PALETTE[1],
           backgroundColor: `${PALETTE[1]}22`,
-          borderWidth: 3,
+          borderWidth: 2,
           fill: true,
-          tension: 0.35,
-          pointRadius: 3,
+          tension: 0.32,
+          pointRadius: 2,
           pointBackgroundColor: PALETTE[1],
         },
       ],
@@ -212,13 +199,13 @@ export default function AnalyticsDashboard() {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { labels: { color: AXIS_COLOR, boxWidth: 12 } },
+      legend: { labels: { color: AXIS_COLOR, boxWidth: 10, font: { size: 10 } } },
       tooltip: { mode: 'index', intersect: false },
     },
     interaction: { mode: 'index', intersect: false },
     scales: {
-      x: { ticks: { color: AXIS_COLOR }, grid: { display: false } },
-      y: { beginAtZero: true, ticks: { color: AXIS_COLOR, precision: 0 }, grid: { color: GRID_COLOR } },
+      x: { ticks: { color: AXIS_COLOR, font: { size: 10 } }, grid: { display: false } },
+      y: { beginAtZero: true, ticks: { color: AXIS_COLOR, precision: 0, font: { size: 10 } }, grid: { color: GRID_COLOR } },
     },
   }
 
@@ -231,7 +218,7 @@ export default function AnalyticsDashboard() {
           label: 'Mức thành thạo (%)',
           data: bands.map((band) => band.averageMasteryScore),
           backgroundColor: PALETTE[0],
-          borderRadius: 6,
+          borderRadius: 2,
         },
       ],
     }
@@ -246,7 +233,7 @@ export default function AnalyticsDashboard() {
           label: 'Độ chính xác (%)',
           data: tenses.map((tense) => tense.averageAccuracy),
           backgroundColor: PALETTE[1],
-          borderRadius: 6,
+          borderRadius: 2,
         },
       ],
     }
@@ -260,8 +247,8 @@ export default function AnalyticsDashboard() {
       tooltip: { callbacks: { label: (ctx) => `${ctx.formattedValue}%` } },
     },
     scales: {
-      x: { ticks: { color: AXIS_COLOR }, grid: { display: false } },
-      y: { beginAtZero: true, max: 100, ticks: { color: AXIS_COLOR }, grid: { color: GRID_COLOR } },
+      x: { ticks: { color: AXIS_COLOR, font: { size: 10 } }, grid: { display: false } },
+      y: { beginAtZero: true, max: 100, ticks: { color: AXIS_COLOR, font: { size: 10 } }, grid: { color: GRID_COLOR } },
     },
     elements: { bar: { backgroundColor: color } },
   })
@@ -279,7 +266,7 @@ export default function AnalyticsDashboard() {
     datasets: [
       {
         data: [masteryBreakdown.mastered, masteryBreakdown.inProgress, masteryBreakdown.untouched],
-        backgroundColor: [PALETTE[2], PALETTE[3], 'rgba(140,140,140,0.35)'],
+        backgroundColor: [PALETTE[1], PALETTE[2], 'rgba(133,126,115,0.35)'],
         borderWidth: 0,
       },
     ],
@@ -288,156 +275,194 @@ export default function AnalyticsDashboard() {
   const masteryDoughnutOptions: ChartOptions<'doughnut'> = {
     responsive: true,
     maintainAspectRatio: false,
+    cutout: '62%',
     plugins: {
-      legend: { position: 'bottom', labels: { color: AXIS_COLOR, boxWidth: 10, font: { size: 11 } } },
+      legend: { position: 'bottom', labels: { color: AXIS_COLOR, boxWidth: 9, font: { size: 10 } } },
     },
   }
 
+  const overview = learning?.overview
+  const grammarOverview = grammar?.overview
+  const hasVocabulary = (overview?.totalSessions ?? 0) > 0
+  const hasGrammar = (grammarOverview?.totalSessions ?? 0) > 0
+  const hasAnyData = hasVocabulary || hasGrammar
+
   return (
-    <div className="space-y-6">
+    <MainLayout
+      eyebrow="Tiến độ"
+      title="Tiến độ học"
+      description="Toàn bộ con số về việc bạn đã ôn từ và luyện ngữ pháp, cộng với những gì nên làm tiếp."
+    >
       {isLoading && (
-        <div className="flex items-center gap-3 rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel)] px-5 py-4 text-sm text-[var(--voc-text-soft)]">
-          <Loader2 className="animate-spin" size={16} />
-          Đang tải...
+        <div className="mt-6 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--voc-ink-3)]">
+          <Loader2 size={14} className="animate-spin" />
+          Đang tải số liệu…
         </div>
+      )}
+
+      {!isLoading && !hasAnyData && (
+        <section className="panel page-section">
+          <div className="empty py-14">
+            <p className="empty__title">Chưa có số liệu để hiển thị</p>
+            <p className="empty__text">
+              Trang này tổng hợp số phiên, độ chính xác và những band còn yếu. Làm một phiên ôn từ hoặc một bài ngữ
+              pháp là số liệu sẽ xuất hiện ở đây.
+            </p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={() => navigate('/learning')} className="btn btn--primary">
+                Ôn từ vựng
+                <ArrowRight />
+              </button>
+              <button type="button" onClick={() => navigate('/grammar')} className="btn">
+                Luyện ngữ pháp
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {hasVocabulary && (
+        <>
+      <div className="stat-strip mt-6">
+        <StatCard
+          label="Phiên từ vựng"
+          value={String(overview?.totalSessions ?? 0)}
+          hint="Số session ôn tập đã bắt đầu."
+        />
+        <StatCard
+          label="Lượt trả lời"
+          value={String(overview?.totalReviews ?? 0)}
+          hint="Tổng số lần bạn trả lời một từ."
+        />
+        <StatCard
+          label="Thành thạo"
+          value={`${overview?.averageMasteryScore ?? 0}%`}
+          hint="Trung bình trên toàn bộ kho từ."
+        />
+        <StatCard
+          label="Chuỗi hiện tại"
+          value={`${overview?.currentStudyStreakDays ?? 0} ngày`}
+          hint="Số ngày liên tiếp có học."
+        />
+      </div>
+        </>
       )}
 
       {hasActivityData && (
         <SectionPanel
-          icon={<Sparkles size={14} />}
-          title="Tiến độ 14 ngày gần đây"
-          subtitle="Số lượng từ vựng ôn tập và câu hỏi ngữ pháp đã làm mỗi ngày - theo dõi để biết bạn có đang học đều hay không."
+          title="Hoạt động 14 ngày"
+          subtitle="Số từ đã ôn và số câu ngữ pháp đã làm mỗi ngày — nhìn nhanh để biết bạn có đang đều hay không."
         >
-          <div style={{ height: 260 }}>
+          <div style={{ height: 240 }}>
             <Line data={activityChartData} options={activityChartOptions} />
           </div>
         </SectionPanel>
       )}
 
-      <div className="grid gap-6">
-        <SectionPanel
-          icon={<BookOpen size={14} />}
-          title="Learning / Session"
-          subtitle="Phiên ôn tập, mức thành thạo và nhịp học gần đây."
-        >
-          <div className="grid gap-4 md:grid-cols-2">
-            <StatCard
-              label="Phiên học"
-              value={String(learning?.overview.totalSessions ?? 0)}
-              hint="Tổng số session từ vựng đã bắt đầu."
-            />
-            <StatCard
-              label="Từ đã ôn"
-              value={String(learning?.overview.totalReviews ?? 0)}
-              hint="Tổng số lượt trả lời trong learning."
-            />
-            <StatCard
-              label="Thành thạo"
-              value={`${learning?.overview.averageMasteryScore ?? 0}%`}
-              hint="Điểm thành thạo trung bình trên toàn bộ kho từ."
-            />
-            <StatCard
-              label="Chuỗi tốt nhất"
-              value={String(learning?.overview.bestAnswerStreak ?? 0)}
-              hint="Số câu đúng liên tiếp cao nhất."
-            />
-          </div>
-
-          {bandChartData.labels.length > 0 && (
-            <div className="mt-5 grid gap-4 sm:grid-cols-[1.3fr_1fr]">
-              <ChartCard title="Mức thành thạo theo band" height={220}>
-                <Bar data={bandChartData} options={percentBarOptions(PALETTE[0])} />
-              </ChartCard>
-              {masteryBreakdown.total > 0 && (
-                <ChartCard title="Phân bố kho từ" height={220}>
-                  <Doughnut data={masteryDoughnutData} options={masteryDoughnutOptions} />
-                </ChartCard>
-              )}
+      {hasVocabulary && (
+      <SectionPanel
+        title="Từ vựng"
+        subtitle="Mức thành thạo theo band và tỉ lệ kho từ bạn đã chạm tới."
+      >
+        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          {bandChartData.labels.length > 0 ? (
+            <ChartCard title="Thành thạo theo band (%)" height={210}>
+              <Bar data={bandChartData} options={percentBarOptions(PALETTE[0])} />
+            </ChartCard>
+          ) : (
+            <div className="empty border border-[var(--voc-line)]">
+              <p className="empty__title">Chưa có dữ liệu band</p>
+              <p className="empty__text">Ôn một phiên từ vựng để thấy phân bố theo band.</p>
             </div>
           )}
 
-          <div className="mt-5 rounded-[24px] bg-[var(--voc-panel-muted)] p-5">
-            <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-              <ShieldCheck size={16} />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em]">Nhận xét</p>
+          {masteryBreakdown.total > 0 ? (
+            <ChartCard title="Phân bố kho từ" height={210}>
+              <Doughnut data={masteryDoughnutData} options={masteryDoughnutOptions} />
+            </ChartCard>
+          ) : (
+            <div className="empty border border-[var(--voc-line)]">
+              <p className="empty__title">Kho từ chưa có số liệu</p>
             </div>
-            <p className="mt-3 text-sm leading-7 text-[var(--voc-text-soft)]">
-              {buildLearningRemark(learning)}
-            </p>
-          </div>
+          )}
+        </div>
 
-          <div className="mt-5 rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-5">
-            <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-              <Sparkles size={16} />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em]">Điểm cần chú ý</p>
-            </div>
-            <p className="mt-3 text-sm leading-7 text-[var(--voc-text-soft)]">
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="border-l-2 border-[var(--voc-ink)] pl-3">
+            <p className="mono-label">Nhận xét</p>
+            <p className="mt-1.5 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{buildLearningRemark(learning)}</p>
+          </div>
+          <div className="border-l-2 border-[var(--voc-accent)] pl-3">
+            <p className="mono-label">Nên làm tiếp</p>
+            <p className="mt-1.5 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">
               {topLearningFocus
-                ? `Từ nên ưu tiên tiếp theo: ${topLearningFocus.word} - ${topLearningFocus.meaning}.`
+                ? `Từ ưu tiên: ${topLearningFocus.word} — ${topLearningFocus.meaning}.`
                 : 'Làm thêm phiên để nhận gợi ý từ còn yếu.'}
             </p>
           </div>
-        </SectionPanel>
+        </div>
+      </SectionPanel>
+      )}
 
-        <SectionPanel
-          icon={<GraduationCap size={14} />}
-          title="Grammar / Practice"
-          subtitle="Phiên luyện ngữ pháp và độ chính xác gần đây."
-        >
-          <div className="grid gap-4 md:grid-cols-2">
-            <StatCard
-              label="Phiên grammar"
-              value={String(grammar?.overview.totalSessions ?? 0)}
-              hint="Tổng số bài grammar đã hoàn thành."
-            />
-            <StatCard
-              label="Tổng câu"
-              value={String(grammar?.overview.totalQuestions ?? 0)}
-              hint="Tất cả câu hỏi grammar đã làm."
-            />
-            <StatCard
-              label="Độ chính xác"
-              value={`${grammar?.overview.averageAccuracy ?? 0}%`}
-              hint="Tỉ lệ đúng trung bình trên toàn bộ grammar."
-            />
-            <StatCard
-              label="Chuỗi hiện tại"
-              value={String(grammar?.overview.currentStudyStreakDays ?? 0)}
-              hint="Số ngày liên tiếp có phiên grammar."
-            />
-          </div>
+      {hasGrammar && (
+      <SectionPanel
+        title="Ngữ pháp"
+        subtitle="Số bài đã làm, độ chính xác và những thì cần luyện thêm."
+      >
+        <div className="stat-strip">
+          <StatCard
+            label="Bài đã làm"
+            value={String(grammarOverview?.totalSessions ?? 0)}
+            hint="Số phiên ngữ pháp hoàn thành."
+          />
+          <StatCard
+            label="Tổng câu"
+            value={String(grammarOverview?.totalQuestions ?? 0)}
+            hint="Tất cả câu hỏi đã trả lời."
+          />
+          <StatCard
+            label="Chính xác"
+            value={`${grammarOverview?.averageAccuracy ?? 0}%`}
+            hint="Tỉ lệ đúng trung bình."
+          />
+          <StatCard
+            label="Chuỗi tốt nhất"
+            value={`${grammarOverview?.bestStudyStreakDays ?? 0} ngày`}
+            hint="Số ngày học liên tiếp dài nhất."
+          />
+        </div>
 
-          {tenseChartData.labels.length > 0 && (
-            <div className="mt-5">
-              <ChartCard title="Độ chính xác theo thì" height={240}>
-                <Bar data={tenseChartData} options={percentBarOptions(PALETTE[1])} />
-              </ChartCard>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          {tenseChartData.labels.length > 0 ? (
+            <ChartCard title="Độ chính xác theo thì (%)" height={220}>
+              <Bar data={tenseChartData} options={percentBarOptions(PALETTE[1])} />
+            </ChartCard>
+          ) : (
+            <div className="empty border border-[var(--voc-line)]">
+              <p className="empty__title">Chưa có dữ liệu theo thì</p>
+              <p className="empty__text">Làm một bài ngữ pháp để xem thì nào còn yếu.</p>
             </div>
           )}
 
-          <div className="mt-5 rounded-[24px] bg-[var(--voc-panel-muted)] p-5">
-            <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-              <CheckCircle2 size={16} />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em]">Nhận xét</p>
+          <div className="space-y-4">
+            <div className="border-l-2 border-[var(--voc-ink)] pl-3">
+              <p className="mono-label">Nhận xét</p>
+              <p className="mt-1.5 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">{buildGrammarRemark(grammar)}</p>
             </div>
-            <p className="mt-3 text-sm leading-7 text-[var(--voc-text-soft)]">
-              {buildGrammarRemark(grammar)}
-            </p>
+            <div className="border-l-2 border-[var(--voc-accent)] pl-3">
+              <p className="mono-label">Thì mạnh nhất</p>
+              <p className="mt-1.5 text-[12.5px] leading-6 text-[var(--voc-ink-2)]">
+                {topGrammarTense
+                  ? `${topGrammarTense.tenseName} — chính xác trung bình ${topGrammarTense.averageAccuracy}%.`
+                  : 'Chưa đủ dữ liệu để xếp hạng.'}
+              </p>
+            </div>
           </div>
+        </div>
+      </SectionPanel>
+      )}
 
-          <div className="mt-5 rounded-[24px] border border-[var(--voc-border)] bg-[var(--voc-panel-muted)] p-5">
-            <div className="flex items-center gap-2 text-[var(--voc-accent)]">
-              <Flame size={16} />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em]">Thì mạnh nhất</p>
-            </div>
-            <p className="mt-3 text-sm leading-7 text-[var(--voc-text-soft)]">
-              {topGrammarTense
-                ? `${topGrammarTense.tenseName} đang có độ chính xác trung bình ${topGrammarTense.averageAccuracy}%.`
-                : 'Chưa đủ dữ liệu để xếp hạng.'}
-            </p>
-          </div>
-        </SectionPanel>
-      </div>
-    </div>
+      {hasAnyData && <p className="page-section mono-label">Số liệu cập nhật sau mỗi phiên học.</p>}
+    </MainLayout>
   )
 }

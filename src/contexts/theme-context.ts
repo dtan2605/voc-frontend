@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-export type VocTheme = 'classic' | 'editorial' | 'dark'
+export type VocTheme = 'light' | 'dark'
 
 export interface ThemeContextValue {
   theme: VocTheme
