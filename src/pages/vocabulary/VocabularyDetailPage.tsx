@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles, Volume2 } from 'lucide-
 import MainLayout from '../../layouts/MainLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { vocabApi } from '../../api/vocabApi'
-import type { Band, Topic, VocabularyAiSuggestion, VocabularyItem } from '../../types/vocabulary'
+import type { Topic, VocabularyAiSuggestion, VocabularyItem } from '../../types/vocabulary'
 
 function pronounceWord(word: string) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window) || !word.trim()) {
@@ -19,37 +19,6 @@ function pronounceWord(word: string) {
   window.speechSynthesis.speak(utterance)
 }
 
-function BandDistribution({ bands }: { bands: Band[] }) {
-  const maxCount = Math.max(...bands.map((band) => band.vocabularyCount), 1)
-
-  return (
-    <div className="panel">
-      <div className="panel__head">
-        <span className="panel__title">Phân bố theo band</span>
-        <span className="mono-label">{bands.length} band</span>
-      </div>
-      <div className="panel__body space-y-1">
-        {bands.map((band) => {
-          const width = `${Math.max((band.vocabularyCount / maxCount) * 100, band.vocabularyCount > 0 ? 6 : 0)}%`
-          return (
-            <div key={band.id} className="py-2">
-              <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                <span className="truncate text-[12.5px] font-medium text-[var(--voc-ink)]">{band.name}</span>
-                <span className="shrink-0 font-mono text-[10.5px] text-[var(--voc-ink-3)]">
-                  {band.vocabularyCount}
-                </span>
-              </div>
-              <div className="progress">
-                <div className="progress__bar" style={{ width }} />
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 export default function VocabularyDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams()
@@ -57,7 +26,6 @@ export default function VocabularyDetailPage() {
 
   const [item, setItem] = useState<VocabularyItem | null>(null)
   const [relatedItems, setRelatedItems] = useState<VocabularyItem[]>([])
-  const [bands, setBands] = useState<Band[]>([])
   const [topics, setTopics] = useState<Topic[]>([])
   const [aiInsight, setAiInsight] = useState<VocabularyAiSuggestion | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -78,14 +46,21 @@ export default function VocabularyDetailPage() {
       return
     }
 
+    let active = true
+
     void (async () => {
       setIsLoading(true)
       setError(null)
+      setAiInsight(null)
+      setRelatedItems([])
 
       try {
         const detail = await vocabApi.getVocabularyById(Number(id))
-        const [bandsList, topicsList, relatedResponse] = await Promise.all([
-          vocabApi.getAllBands(),
+        if (!active) return
+        setItem(detail)
+        setIsLoading(false)
+
+        const [topicsList, relatedResponse] = await Promise.all([
           vocabApi.getAllTopics(),
           vocabApi.getVocabulary({
             page: 1,
@@ -93,27 +68,30 @@ export default function VocabularyDetailPage() {
             bands: String(detail.bandId),
           }),
         ])
-
-        setItem(detail)
-        setBands(bandsList)
+        if (!active) return
         setTopics(topicsList)
         setRelatedItems(
-          [detail, ...relatedResponse.items.filter((candidate) => candidate.id !== detail.id)].slice(0, 8)
+          relatedResponse.items.filter((candidate) => candidate.id !== detail.id).slice(0, 8)
         )
 
         try {
           const suggestion = await vocabApi.suggestVocabulary({ word: detail.word })
-          setAiInsight(suggestion)
+          if (active) setAiInsight(suggestion)
         } catch {
-          setAiInsight(null)
+          if (active) setAiInsight(null)
         }
       } catch (err) {
+        if (!active) return
         const message = err instanceof Error ? err.message : 'Không tải được chi tiết từ.'
         setError(message)
       } finally {
-        setIsLoading(false)
+        if (active) setIsLoading(false)
       }
     })()
+
+    return () => {
+      active = false
+    }
   }, [id, navigate])
 
   const activeCard = relatedItems[activeCardIndex] ?? item
@@ -269,6 +247,7 @@ export default function VocabularyDetailPage() {
               </div>
             )}
 
+            {relatedItems.length > 0 && (
             <div className="panel">
               <div className="panel__head">
                 <span className="panel__title">Thẻ nhớ cùng band</span>
@@ -357,10 +336,10 @@ export default function VocabularyDetailPage() {
                 </div>
               )}
             </div>
+            )}
           </div>
 
           <div className="space-y-4">
-            <BandDistribution bands={bands} />
             <div className="panel">
               <div className="panel__head">
                 <span className="panel__title">Ôn từ này</span>
