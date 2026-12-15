@@ -770,6 +770,7 @@ export default function AISpeakingPage() {
   const [assistant, setAssistant] = useState('')
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [micNotice, setMicNotice] = useState<string | null>(null)
   const [sessionConfig, setSessionConfig] = useState<SessionConfig | null>(null)
   const [lastAnalysis, setLastAnalysis] = useState<TurnAnalysis | null>(null)
   const [currentPart, setCurrentPart] = useState<SpeakingPart>('part_1')
@@ -837,6 +838,7 @@ export default function AISpeakingPage() {
     setSessionCompleted(false)
     setPrepSecondsLeft(null)
     setCompletedTurns([])
+    setMicNotice(null)
     assistantFinalRef.current = false
   }, [])
 
@@ -1119,6 +1121,11 @@ export default function AISpeakingPage() {
         }
 
         if (payload.type === 'turn_skipped') {
+          setMicNotice(
+            payload.reason === 'empty_transcript'
+              ? 'Không nhận được giọng nói. Thử nói to hơn hoặc kiểm tra micro rồi ghi lại.'
+              : 'Lượt nói chưa được xử lý. Thử ghi lại giúp mình nhé.',
+          )
           setRole('idle')
           return
         }
@@ -1227,6 +1234,7 @@ export default function AISpeakingPage() {
       stopRecording()
       return
     }
+    setMicNotice(null)
     await startRecording()
   }, [role, sessionCompleted, startRecording, stopRecording])
 
@@ -1454,6 +1462,12 @@ export default function AISpeakingPage() {
                           Mức âm thanh
                         </p>
                       </div>
+                    )}
+
+                    {micNotice && (
+                      <p className="mt-3 border-l-2 border-[var(--voc-accent)] pl-2.5 text-[11.5px] leading-5 text-[var(--voc-ink-2)]">
+                        {micNotice}
+                      </p>
                     )}
 
                     <button
