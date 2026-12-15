@@ -145,7 +145,7 @@ export default function FilterPage() {
 
       {loadState === 'ready' && (
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="panel">
               <div className="panel__head">
                 <span className="panel__title">Tìm kiếm</span>
@@ -208,7 +208,7 @@ export default function FilterPage() {
             </div>
           </div>
 
-          <aside className="panel self-start lg:sticky lg:top-20">
+          <aside className="panel min-w-0 self-start lg:sticky lg:top-20">
             <div className="panel__head">
               <span className="panel__title">Xem trước</span>
               {activeCount > 0 && <span className="badge badge--accent">{activeCount} điều kiện</span>}
@@ -278,7 +278,7 @@ function PickerCard({
   const filtered = items.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()))
 
   return (
-    <div className="panel">
+    <div className="panel min-w-0">
       <div className="panel__head">
         <span className="panel__title flex items-center gap-1.5">
           <span className="text-[var(--voc-ink-3)]">{icon}</span>
@@ -295,7 +295,7 @@ function PickerCard({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder={`Tìm ${label.toLowerCase()}…`}
-          className="input"
+          className="input min-w-0"
         />
 
         <div className="mt-3 max-h-56 overflow-y-auto">
@@ -316,7 +316,7 @@ function PickerCard({
                       fontWeight: isSelected ? 500 : 400,
                     }}
                   >
-                    <span className="truncate">{item.name}</span>
+                    <span className="min-w-0 truncate">{item.name}</span>
                     <span
                       className="flex h-4 w-4 shrink-0 items-center justify-center border"
                       style={{

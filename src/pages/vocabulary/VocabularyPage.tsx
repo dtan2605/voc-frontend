@@ -365,6 +365,8 @@ export default function VocabularyPage() {
   const [vocabularyForm, setVocabularyForm] = useState<VocabularyFormState>(emptyVocabularyForm())
   const [bandInput, setBandInput] = useState('')
   const [topicInput, setTopicInput] = useState('')
+  const formPanelRef = useRef<HTMLDivElement | null>(null)
+  const wordInputRef = useRef<HTMLInputElement | null>(null)
 
   const canSubmitVocabulary = useMemo(
     () =>
@@ -486,6 +488,13 @@ export default function VocabularyPage() {
     }))
   }
 
+  const revealVocabularyForm = () => {
+    window.requestAnimationFrame(() => {
+      formPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      wordInputRef.current?.focus({ preventScroll: true })
+    })
+  }
+
   const startEditVocabulary = async (item: VocabularyItem) => {
     try {
       const detail = await vocabApi.getVocabularyById(item.id)
@@ -508,6 +517,7 @@ export default function VocabularyPage() {
       })
       setBandInput(detail.bandName || '')
       setTopicInput(detail.topicName || '')
+      revealVocabularyForm()
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load vocabulary detail.'
       setError(message)
@@ -797,7 +807,14 @@ export default function VocabularyPage() {
             Bộ lọc nâng cao
           </button>
           {isAdmin && (
-            <button type="button" onClick={resetVocabularyForm} className="btn btn--primary">
+            <button
+              type="button"
+              onClick={() => {
+                resetVocabularyForm()
+                revealVocabularyForm()
+              }}
+              className="btn btn--primary"
+            >
               <BookMarked />
               Từ mới
             </button>
@@ -833,7 +850,7 @@ export default function VocabularyPage() {
       </div>
 
       <section className="page-section grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="panel">
             <div className="panel__body">
               <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -938,7 +955,6 @@ export default function VocabularyPage() {
                             onClick={(event) => {
                               event.stopPropagation()
                               void startEditVocabulary(item)
-                              window.scrollTo({ top: 0, behavior: 'smooth' })
                             }}
                             aria-label="Sửa"
                             className="btn btn--ghost btn--icon btn--sm"
@@ -994,11 +1010,11 @@ export default function VocabularyPage() {
           </div>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <BandProgressPanel bands={bands} />
 
           {isAdmin ? (
-            <div className="panel">
+            <div ref={formPanelRef} className="panel scroll-mt-20">
               <div className="panel__head">
                 <span className="panel__title">
                   {editingVocabularyId ? 'Sửa từ' : 'Thêm từ'}
@@ -1066,6 +1082,7 @@ export default function VocabularyPage() {
                   <label key={field.key} className="field">
                     <span className="field__label">{field.label}</span>
                     <input
+                      ref={field.key === 'word' ? wordInputRef : undefined}
                       value={vocabularyForm[field.key as keyof VocabularyFormState] as string}
                       onChange={(event) =>
                         setVocabularyForm((current) => ({
