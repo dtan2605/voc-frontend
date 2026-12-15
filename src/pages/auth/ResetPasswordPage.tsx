@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, XCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
@@ -13,6 +14,8 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [done, setDone] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  useDocumentTitle('Đặt lại mật khẩu')
 
   // Same reasoning as AuthPage/VerifyEmailPage: reached from an emailed
   // link, so it keeps the fixed light brand look regardless of the in-app

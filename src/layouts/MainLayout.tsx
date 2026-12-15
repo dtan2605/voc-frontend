@@ -18,12 +18,14 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useTheme } from '../hooks/useTheme'
 
 interface MainLayoutProps extends PropsWithChildren {
   eyebrow: string
   title: string
   description: string
+  documentTitle?: string
   actionSlot?: ReactNode
 }
 
@@ -165,12 +167,15 @@ export default function MainLayout({
   eyebrow,
   title,
   description,
+  documentTitle,
   actionSlot,
   children,
 }: MainLayoutProps) {
   const navigate = useNavigate()
   const { logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  useDocumentTitle(documentTitle ?? title)
 
   const handleLogout = async () => {
     await logout()

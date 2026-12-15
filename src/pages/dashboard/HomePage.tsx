@@ -141,6 +141,7 @@ export default function HomePage() {
     <MainLayout
       eyebrow="Hôm nay"
       title={`${greeting()}${user?.fullName ? `, ${user.fullName.split(' ').slice(-1)[0]}` : ''}.`}
+      documentTitle="Hôm nay"
       description={`${formatToday()} · ${hasHistory ? 'Tiếp tục đúng việc còn dở, đừng học lại từ đầu.' : 'Bắt đầu bằng một phiên ngắn để hệ thống biết bạn đang ở đâu.'}`}
       actionSlot={
         <button type="button" onClick={() => navigate('/grammar')} className="btn">

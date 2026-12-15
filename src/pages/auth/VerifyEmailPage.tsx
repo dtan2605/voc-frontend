@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Loader2, XCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams()
@@ -11,6 +12,8 @@ export default function VerifyEmailPage() {
     searchParams.get('token') ? 'verifying' : 'failed'
   )
   const attempted = useRef(false)
+
+  useDocumentTitle('Xác minh email')
 
   // Same reasoning as AuthPage: this page is reached from an emailed link
   // before/around login, so it keeps the fixed light brand look regardless

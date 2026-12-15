@@ -10,6 +10,11 @@ import { ThemeContext, type VocTheme } from './theme-context'
 
 const STORAGE_KEY = 'voc-theme'
 
+const THEME_COLORS: Record<VocTheme, string> = {
+  light: '#f3f0e7',
+  dark: '#14120f',
+}
+
 export function ThemeProvider({ children }: PropsWithChildren) {
   const [theme, setThemeState] = useState<VocTheme>(() => {
     if (typeof window === 'undefined') {
@@ -24,6 +29,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     document.documentElement.dataset.vocTheme = theme
     window.localStorage.setItem(STORAGE_KEY, theme)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', THEME_COLORS[theme])
   }, [theme])
 
   const setTheme = useCallback((value: VocTheme) => {
