@@ -783,7 +783,7 @@ export default function VocabularyPage() {
 
   return (
     <MainLayout
-      eyebrow="Sổ từ"
+      eyebrow="Tra cứu"
       title="Sổ từ"
       description="Tra cứu, lọc và ôn lại toàn bộ từ bạn đang học. Tìm kiếm là cách nhanh nhất để mở một từ."
       actionSlot={
@@ -813,7 +813,9 @@ export default function VocabularyPage() {
 
       <div className="stat-strip mt-6">
         <div className="stat">
-          <p className="stat__label">Từ trong sổ</p>
+          <p className="stat__label">
+            {countActiveVocabularyFilters(appliedFilters) > 0 ? 'Kết quả lọc' : 'Từ trong sổ'}
+          </p>
           <p className="stat__value">{totalItems.toLocaleString('vi-VN')}</p>
         </div>
         <div className="stat">
@@ -877,7 +879,11 @@ export default function VocabularyPage() {
             ) : (
               <div className="list">
                 {vocabularyItems.map((item) => (
-                  <div key={item.id} className="list-row items-start">
+                  <div
+                    key={item.id}
+                    className="list-row cursor-pointer items-start"
+                    onClick={() => navigate(`/vocabulary/${item.id}`)}
+                  >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <button
@@ -908,7 +914,10 @@ export default function VocabularyPage() {
                     <div className="flex shrink-0 gap-0.5">
                       <button
                         type="button"
-                        onClick={() => pronounceWord(item.word)}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          pronounceWord(item.word)
+                        }}
                         aria-label="Nghe phát âm"
                         className="btn btn--ghost btn--icon btn--sm"
                       >
@@ -926,7 +935,8 @@ export default function VocabularyPage() {
                         <>
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={(event) => {
+                              event.stopPropagation()
                               void startEditVocabulary(item)
                               window.scrollTo({ top: 0, behavior: 'smooth' })
                             }}
@@ -937,7 +947,10 @@ export default function VocabularyPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => void deleteVocabulary(item.id)}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              void deleteVocabulary(item.id)
+                            }}
                             aria-label="Xoá"
                             className="btn btn--ghost btn--icon btn--sm text-[var(--voc-bad)]"
                           >

@@ -295,7 +295,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={day.date}
-                    className="group relative flex flex-1 flex-col items-center justify-end"
+                    className="group relative flex h-full flex-1 flex-col items-center justify-end"
                     title={`${shortDay(day.date)}: ${day.reviews} từ vựng, ${day.questions} câu ngữ pháp`}
                   >
                     <span

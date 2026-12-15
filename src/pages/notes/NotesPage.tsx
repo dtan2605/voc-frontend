@@ -119,7 +119,7 @@ export default function NotesPage() {
 
   return (
     <MainLayout
-      eyebrow="Ghi chú"
+      eyebrow="Của bạn"
       title="Ghi chú"
       description="Ghi lại từ vựng, lỗi sai hay ý tưởng bạn muốn nhớ. Lưu bằng Ctrl/⌘ + S."
       actionSlot={
@@ -199,7 +199,7 @@ export default function NotesPage() {
             <>
               <div className="panel__head">
                 <span className="panel__title">{isNew ? 'Ghi chú mới' : 'Đang sửa'}</span>
-                <span className="mono-label">{dirty ? 'Chưa lưu' : 'Đã lưu'}</span>
+                <span className="mono-label">{isNew || dirty ? 'Chưa lưu' : 'Đã lưu'}</span>
               </div>
 
               <div className="p-4">

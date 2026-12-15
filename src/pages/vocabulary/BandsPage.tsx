@@ -210,7 +210,7 @@ export default function BandsPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th className="w-12">#</th>
+                    <th className="w-20">Thứ tự</th>
                     <th>Tên band</th>
                     <th>Mô tả</th>
                     <th className="w-24">Số từ</th>
@@ -222,10 +222,7 @@ export default function BandsPage() {
                     <tr key={band.id}>
                       <td className="font-mono text-[11px] text-[var(--voc-ink-3)]">{band.sortOrder}</td>
                       <td>
-                        <span className="flex items-center gap-2">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--voc-accent)]" />
-                          <span className="font-medium text-[var(--voc-ink)]">{band.name}</span>
-                        </span>
+                        <span className="font-medium text-[var(--voc-ink)]">{band.name}</span>
                       </td>
                       <td className="text-[var(--voc-ink-2)]">{band.description || '—'}</td>
                       <td className="font-mono text-[12px] text-[var(--voc-ink-2)]">{band.vocabularyCount}</td>

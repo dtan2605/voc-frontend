@@ -199,11 +199,11 @@ export default function ReviewPage() {
           </div>
         </div>
         <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--voc-ink-2)]">
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1" title="Số câu đúng liên tiếp">
             <Flame size={13} className="text-[var(--voc-accent)]" />
-            {session?.currentStreak ?? 0}
+            Chuỗi {session?.currentStreak ?? 0}
           </span>
-          <span className="text-[var(--voc-ink-3)]">tốt nhất {session?.bestStreak ?? 0}</span>
+          <span className="text-[var(--voc-ink-3)]">· tốt nhất {session?.bestStreak ?? 0}</span>
         </div>
       </div>
 
@@ -217,7 +217,9 @@ export default function ReviewPage() {
             {currentCard ? (
               <div className="panel">
                 <div className="panel__head">
-                  <span className="mono-label">{currentCard.promptLabel}</span>
+                  <span className="mono-label">
+                    {sessionDetail.session.direction === 'en_to_vi' ? 'Anh → Việt' : 'Việt → Anh'}
+                  </span>
                   <div className="flex items-center gap-2">
                     <span className="badge">{currentCard.masteryScore}%</span>
                     <button
@@ -266,7 +268,11 @@ export default function ReviewPage() {
                         }
                       }}
                       readOnly={Boolean(feedback)}
-                      placeholder={currentCard.answerPlaceholder}
+                      placeholder={
+                        sessionDetail.session.direction === 'en_to_vi'
+                          ? 'Nhập nghĩa tiếng Việt'
+                          : 'Nhập từ tiếng Anh'
+                      }
                       className="input text-center text-[16px] font-medium"
                     />
                   </label>

@@ -585,8 +585,8 @@ export default function WritingPage() {
                   onChange={(e) => setEssayText(e.target.value)}
                   readOnly={phase === 'submitting' || timeExpired}
                   placeholder="Viết bài của bạn vào đây…"
-                  rows={20}
-                  className="textarea min-h-[440px] resize-y text-[14px] leading-7"
+                  rows={14}
+                  className="textarea min-h-[320px] resize-y text-[14px] leading-7"
                 />
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
